@@ -102,6 +102,7 @@ NB_PAS = 7 * 24 * 60 // DUREE_PAS_MIN  # 672
 # HiGHS par défaut, 0,01 %.
 SOLVEUR = "HiGHS"
 LIMITE_TEMPS_S = 300      # temps maximal par résolution, en secondes
+LIMITE_TEMPS_AGENT_S = 60 # temps maximal quand l'assistant lance un calcul
 
 # --- Expériences ---------------------------------------------------------------
 

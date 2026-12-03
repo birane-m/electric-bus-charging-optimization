@@ -44,15 +44,23 @@ def nouvelle_variable(modele, nom, bas=None, haut=None, binaire=False):
 
 
 def lancer_resolution(modele, solveur_choisi):
-    """Résout le modèle ; renvoie (statut sous forme de texte, temps en secondes)."""
+    """Résout le modèle ; renvoie (statut, temps en secondes).
+
+    Le statut vaut « Optimal » si l'optimum est prouvé, « Faisable » si le temps limite
+    est atteint avec une solution (sans preuve d'optimalité), sinon le statut du solveur.
+    """
     resultat = modele.solve(solveur_choisi)
     if hasattr(resultat, "status_str"):          # PuLP 4 : objet de statistiques
-        return resultat.status_str, resultat.time
+        statut = resultat.status_str
+        if statut != "Optimal" and getattr(resultat, "has_solution", False):
+            statut = "Faisable"
+        return statut, resultat.time
     return pulp.LpStatus[resultat], modele.solutionTime  # PuLP 2 et 3 : entier
 
 
 def construire(d: Donnees, p_max_kw=config.PUISSANCE_RACCORDEMENT_KW, minimiser_pic=False,
-               prix=None, debut=0, niveaux_debut=None, niveaux_reference=None):
+               prix=None, debut=0, niveaux_debut=None, niveaux_reference=None,
+               nb_points=config.NB_POINTS_CHARGE):
     """Construit le PLNE.
 
     p_max_kw : pic autorisé (contrainte 5).
@@ -66,6 +74,8 @@ def construire(d: Donnees, p_max_kw=config.PUISSANCE_RACCORDEMENT_KW, minimiser_
     niveaux_debut : niveau de chaque bus au quart d'heure debut (obligatoire si debut > 0).
     niveaux_reference : niveau de chaque bus en début de semaine, déjà fixé ; la
                         contrainte (6) s'applique alors à ces valeurs.
+    nb_points : nombre de points de charge en service (contrainte 4), par exemple moins
+                de 42 si des bornes sont en panne.
     """
     T = d.nb_pas
     prix = d.prix if prix is None else prix
@@ -107,7 +117,7 @@ def construire(d: Donnees, p_max_kw=config.PUISSANCE_RACCORDEMENT_KW, minimiser_
     for (b, t) in cles:
         par_pas.setdefault(t, []).append(b)
     for t, presents in par_pas.items():
-        modele += pulp.lpSum(x[b, t] for b in presents) <= config.NB_POINTS_CHARGE
+        modele += pulp.lpSum(x[b, t] for b in presents) <= nb_points
         modele += pulp.lpSum(p[b, t] for b in presents) <= p_max_kw
         if minimiser_pic:
             modele += pulp.lpSum(p[b, t] for b in presents) <= pic
@@ -120,26 +130,28 @@ def construire(d: Donnees, p_max_kw=config.PUISSANCE_RACCORDEMENT_KW, minimiser_
     return modele, x, p, s, cles
 
 
-def solveur():
+def solveur(limite_temps_s=config.LIMITE_TEMPS_S):
     """Solveur choisi dans config.py : HiGHS par défaut, CPLEX_CMD possible.
 
     L'écart relatif accepté avec l'optimum est celui de HiGHS par défaut (0,01 %).
     """
-    return getattr(pulp, config.SOLVEUR)(msg=False, timeLimit=config.LIMITE_TEMPS_S)
+    return getattr(pulp, config.SOLVEUR)(msg=False, timeLimit=limite_temps_s)
 
 
 def resoudre(d: Donnees, p_max_kw=config.PUISSANCE_RACCORDEMENT_KW, minimiser_pic=False,
-             prix=None, debut=0, niveaux_debut=None, niveaux_reference=None):
+             prix=None, debut=0, niveaux_debut=None, niveaux_reference=None,
+             nb_points=config.NB_POINTS_CHARGE, limite_temps_s=config.LIMITE_TEMPS_S):
     """Construit et résout le modèle ; renvoie une Solution (vide si pas de solution).
 
     Les paramètres sont ceux de construire(). Si debut > 0, la puissance avant debut vaut
     0 et le niveau avant debut est inconnu (NaN) : ce sont des décisions déjà prises.
-    Le coût renvoyé est toujours calculé avec les vrais prix.
+    Le coût renvoyé est toujours calculé avec les vrais prix. Le statut « Faisable »
+    signale une solution trouvée dans le temps limite, sans preuve d'optimalité.
     """
     modele, x, p, s, cles = construire(d, p_max_kw, minimiser_pic, prix, debut,
-                                       niveaux_debut, niveaux_reference)
-    statut, temps = lancer_resolution(modele, solveur())
-    if statut != "Optimal":
+                                       niveaux_debut, niveaux_reference, nb_points)
+    statut, temps = lancer_resolution(modele, solveur(limite_temps_s))
+    if statut not in ("Optimal", "Faisable"):
         return Solution(statut, float("nan"), None, None, temps)
 
     T = d.nb_pas

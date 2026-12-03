@@ -5,6 +5,7 @@
     verifier         contrôle indépendant d'une solution (recalcule chaque contrainte)
 """
 
+import dataclasses
 from dataclasses import dataclass
 
 import numpy as np
@@ -68,7 +69,14 @@ class Solution:
         return self.puissance.sum(axis=0)
 
 
-def verifier(d: Donnees, sol: Solution, p_max_kw, tolerance=1e-4):
+def avec_majoration(d: Donnees, majoration):
+    """Copie des données où la consommation est majorée de `majoration` (0,30 pour +30 %)
+    au lieu de la majoration d'hiver du cas de base (15 %)."""
+    facteur = (1 + majoration) / (1 + config.SUPPLEMENT_HIVER)
+    return dataclasses.replace(d, energie=d.energie * facteur)
+
+
+def verifier(d: Donnees, sol: Solution, p_max_kw, tolerance=1e-4, nb_points=config.NB_POINTS_CHARGE):
     """Contrôle indépendant d'une solution : recalcule chaque contrainte à partir des puissances.
 
     Ne fait pas confiance aux niveaux de batterie renvoyés par le solveur : il les
@@ -81,7 +89,7 @@ def verifier(d: Donnees, sol: Solution, p_max_kw, tolerance=1e-4):
         erreurs.append("charge pendant qu'un bus n'est pas au dépôt")
     if (P > config.PUISSANCE_POINT_KW + tolerance).any():
         erreurs.append("puissance d'un point de charge dépassée")
-    if ((P > tolerance).sum(axis=0) > config.NB_POINTS_CHARGE).any():
+    if ((P > tolerance).sum(axis=0) > nb_points).any():
         erreurs.append("plus de bus en charge que de points de charge")
     if (P.sum(axis=0) > p_max_kw + tolerance).any():
         erreurs.append("pic autorisé dépassé")

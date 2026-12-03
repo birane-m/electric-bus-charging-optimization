@@ -26,24 +26,17 @@ Utilisation, depuis la racine du projet :
     python -m experiences.hiver_rigoureux
 """
 
-import dataclasses
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 from src import config
-from src.modele.commun import DUREE_PAS_H, S_MAX, S_MIN, charger_donnees
+from src.modele.commun import DUREE_PAS_H, S_MAX, S_MIN, avec_majoration, charger_donnees
 
 DOSSIER_RESULTATS = Path(__file__).resolve().parent / "resultats"
 MAJORATION_HIVER_RIGOUREUX = 0.30
 MAJORATIONS_TESTEES = [0.15, 0.20, 0.25, 0.30, 0.35, 0.40]
-
-
-def avec_majoration(d, majoration):
-    """Copie des données où la consommation est majorée de `majoration` (au lieu de 15 %)."""
-    facteur = (1 + majoration) / (1 + config.SUPPLEMENT_HIVER)
-    return dataclasses.replace(d, energie=d.energie * facteur)
 
 
 def simuler_niveaux(d, puissance, niveaux_depart):
