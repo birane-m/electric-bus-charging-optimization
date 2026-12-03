@@ -7,7 +7,7 @@ paramètres ; tous les chiffres qu'il cite doivent venir de ces résultats.
 
     situation_de_reference()    planning normal : coût, pic, bus, énergie
     simuler_scenario(...)       prises en panne, pic réduit, hiver rigoureux, combinables
-    detail_bus(bus)             recharges et niveaux de batterie d'un bus
+    detail_bus(bus, nuit)       recharges et niveaux de batterie d'un bus (une nuit ou la semaine)
 
 Les paramètres reçus de l'agent sont contrôlés (types et bornes) avant tout calcul.
 """
@@ -20,6 +20,8 @@ from src.modele.commun import DUREE_PAS_H, avec_majoration, charger_donnees, ver
 
 MAJORATION_NORMALE_PCT = round(config.SUPPLEMENT_HIVER * 100)  # 15 %
 MAJORATION_MAX_PCT = 40
+JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+DEBUT_NUIT_H, FIN_NUIT_H = 18, 12  # une « nuit » va de 18 h au lendemain midi
 
 
 class ParametreInvalide(ValueError):
@@ -97,12 +99,17 @@ class Outils:
                 "ecart_cout_vs_reference_eur": round(ecart),
                 "ecart_cout_vs_reference_pct": round(100 * ecart / reference["cout_energie_eur"], 1),
                 "cout_reference_eur": reference["cout_energie_eur"],
-                "pic_reference_kw": reference["pic_kw"]}
+                "pic_atteint_reference_kw": reference["pic_atteint_kw"]}
 
     # --- Outil 3 ---------------------------------------------------------------
 
-    def detail_bus(self, bus):
-        """Recharges et niveaux de batterie d'un bus, dans le dernier planning calculé."""
+    def detail_bus(self, bus, nuit=None):
+        """Recharges et niveaux de batterie d'un bus, dans le dernier planning calculé.
+
+        nuit : jour où commence la nuit (« lundi » pour la nuit de lundi à mardi). Si elle
+               est donnée, on ne renvoie que cette nuit : la liste est courte, et un petit
+               modèle de langage n'a plus à trier lui-même les horaires de la semaine.
+        """
         if self.derniere is None:
             self.situation_de_reference()
         sol, donnees, nom = self.derniere
@@ -112,6 +119,7 @@ class Outils:
         i = donnees.bus.index(bus)
         puissance = sol.puissance.loc[bus].to_numpy()
         niveau = sol.niveau.loc[bus].to_numpy()
+        garder, periode = self._fenetre_nuit(nuit)
 
         # Périodes de recharge : quarts d'heure consécutifs où le bus charge.
         recharges, debut = [], None
@@ -120,17 +128,22 @@ class Outils:
             if charge and debut is None:
                 debut = t
             if not charge and debut is not None:
-                energie = puissance[debut:t].sum() * DUREE_PAS_H
-                recharges.append({"debut": self._heure(debut), "fin": self._heure(t), "energie_kwh": round(energie)})
+                if garder[debut]:
+                    energie = puissance[debut:t].sum() * DUREE_PAS_H
+                    recharges.append({"debut": self._heure(debut), "fin": self._heure(t),
+                                      "energie_kwh": round(energie)})
                 debut = None
 
         departs = [{"depart": self._heure(t),
                     "niveau_au_depart_pct": round(100 * niveau[t] / config.CAPACITE_BATTERIE_KWH),
                     "energie_du_service_kwh": round(donnees.energie[i, t])}
-                   for t in np.flatnonzero(donnees.energie[i] > 0)]
-        return {"bus": bus, "planning": nom, "recharges": recharges, "departs": departs,
-                "niveau_min_pct": round(100 * np.nanmin(niveau) / config.CAPACITE_BATTERIE_KWH),
-                "energie_rechargee_kwh": round(puissance.sum() * DUREE_PAS_H)}
+                   for t in np.flatnonzero(donnees.energie[i] > 0) if garder[t]]
+        resultat = {"bus": bus, "planning": nom, "periode": periode,
+                    "recharges": recharges, "departs": departs,
+                    "energie_rechargee_kwh": round(puissance[garder].sum() * DUREE_PAS_H)}
+        if nuit is None:
+            resultat["niveau_min_pct"] = round(100 * np.nanmin(niveau) / config.CAPACITE_BATTERIE_KWH)
+        return resultat
 
     # --- Outils internes ------------------------------------------------------
 
@@ -145,7 +158,7 @@ class Outils:
         niveaux_depart = sol.niveau.to_numpy()[:, :-1][departs] / config.CAPACITE_BATTERIE_KWH * 100
         return {"solution_optimale": sol.statut == "Optimal",
                 "cout_energie_eur": round(sol.cout),
-                "pic_kw": round(puissance.sum(axis=0).max()),
+                "pic_atteint_kw": round(puissance.sum(axis=0).max()),
                 "energie_achetee_kwh": round(energie),
                 "prix_moyen_paye_eur_mwh": round(1000 * sol.cout / energie, 1),
                 "nb_bus": len(donnees.bus),
@@ -166,11 +179,28 @@ class Outils:
                 f"de {pic:.0f} kW (besoin moyen sur la semaine : {besoin_moyen:.0f} kW, mais concentré "
                 f"sur les nuits).")
 
+    def _fenetre_nuit(self, nuit):
+        """Quarts d'heure à garder (tableau de booléens) et libellé de la période."""
+        if nuit is None:
+            return np.ones(len(self.debuts), dtype=bool), "toute la semaine"
+        texte = str(nuit).lower()
+        trouves = [(texte.find(j), k) for k, j in enumerate(JOURS) if j in texte]
+        if not trouves:
+            raise ParametreInvalide(f"nuit inconnue : {nuit!r} (exemple : « lundi » pour la nuit de lundi à mardi)")
+        jour = min(trouves)[1]  # premier jour cité : « lundi à mardi » donne lundi
+        minuit = self.debuts.iloc[0].normalize() + pd.Timedelta(days=jour)
+        debut = minuit + pd.Timedelta(hours=DEBUT_NUIT_H)
+        fin = minuit + pd.Timedelta(days=1, hours=FIN_NUIT_H)
+        garder = ((self.debuts >= debut) & (self.debuts < fin)).to_numpy()
+        lendemain = minuit + pd.Timedelta(days=1)
+        periode = (f"nuit du {JOURS[jour]} {minuit.day} au {JOURS[lendemain.day_of_week]} {lendemain.day} "
+                   f"({DEBUT_NUIT_H}h à {FIN_NUIT_H}h)")
+        return garder, periode
+
     def _heure(self, pas):
-        """Libellé d'un quart d'heure, par exemple « mar. 8 à 23h15 »."""
-        jours = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."]
+        """Libellé d'un quart d'heure, par exemple « mardi 8 à 23h15 »."""
         instant = self.debuts.iloc[0] + pd.Timedelta(minutes=config.DUREE_PAS_MIN * int(pas))
-        return f"{jours[instant.dayofweek]} {instant.day} à {instant.hour}h{instant.minute:02d}"
+        return f"{JOURS[instant.day_of_week]} {instant.day} à {instant.hour}h{instant.minute:02d}"
 
     @staticmethod
     def _nombre(valeur, nom, mini, maxi):
