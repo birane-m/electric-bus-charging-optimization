@@ -51,30 +51,45 @@ def lancer_resolution(modele, solveur_choisi):
     return pulp.LpStatus[resultat], modele.solutionTime  # PuLP 2 et 3 : entier
 
 
-def construire(d: Donnees, p_max_kw=config.PUISSANCE_RACCORDEMENT_KW, minimiser_pic=False):
+def construire(d: Donnees, p_max_kw=config.PUISSANCE_RACCORDEMENT_KW, minimiser_pic=False,
+               prix=None, debut=0, niveaux_debut=None, niveaux_reference=None):
     """Construit le PLNE.
 
     p_max_kw : pic autorisé (contrainte 5).
     minimiser_pic : si vrai, on cherche le plus petit pic possible au lieu du coût minimal
                     (sert à trouver le point de départ de la courbe coût / pic).
+
+    Paramètres pour replanifier en cours de semaine (horizon glissant) :
+    prix : prix utilisés pour planifier (€/kWh, un par quart d'heure) ; par défaut les
+           vrais prix. Sert à planifier avec une prévision.
+    debut : premier quart d'heure à planifier ; avant, les décisions sont déjà prises.
+    niveaux_debut : niveau de chaque bus au quart d'heure debut (obligatoire si debut > 0).
+    niveaux_reference : niveau de chaque bus en début de semaine, déjà fixé ; la
+                        contrainte (6) s'applique alors à ces valeurs.
     """
     T = d.nb_pas
+    prix = d.prix if prix is None else prix
     # On ne crée x et p que pour les quarts d'heure où le bus est au dépôt (contrainte de présence).
-    cles = [(b, t) for i, b in enumerate(d.bus) for t in range(T) if d.presence[i, t] == 1]
+    cles = [(b, t) for i, b in enumerate(d.bus) for t in range(debut, T) if d.presence[i, t] == 1]
 
     modele = pulp.LpProblem("recharge_bus", pulp.LpMinimize)
     # Les variables sont nommées par leur numéro (x_0, x_1...) pour éviter les caractères
     # spéciaux des identifiants de bus dans les noms.
     x = {k: nouvelle_variable(modele, f"x_{i}", binaire=True) for i, k in enumerate(cles)}
     p = {k: nouvelle_variable(modele, f"p_{i}", 0, config.PUISSANCE_POINT_KW) for i, k in enumerate(cles)}
-    etats = [(b, t) for b in d.bus for t in range(T + 1)]
+    etats = [(b, t) for b in d.bus for t in range(debut, T + 1)]
     s = {k: nouvelle_variable(modele, f"s_{i}", S_MIN, S_MAX) for i, k in enumerate(etats)}  # contrainte (2)
 
     if minimiser_pic:
         pic = nouvelle_variable(modele, "pic", 0)
         modele += pic
     else:
-        modele += pulp.lpSum(d.prix[t] * DUREE_PAS_H * p[b, t] for (b, t) in cles)
+        modele += pulp.lpSum(prix[t] * DUREE_PAS_H * p[b, t] for (b, t) in cles)
+
+    # Niveaux déjà connus si l'on replanifie en cours de semaine.
+    if debut > 0:
+        for b in d.bus:
+            modele += s[b, debut] == niveaux_debut[b]
 
     # (1) on ne charge que si l'on est branché
     for (b, t) in cles:
@@ -83,7 +98,7 @@ def construire(d: Donnees, p_max_kw=config.PUISSANCE_RACCORDEMENT_KW, minimiser_
     # (3) bilan d'énergie
     cles_set = set(cles)
     for i, b in enumerate(d.bus):
-        for t in range(T):
+        for t in range(debut, T):
             recharge = DUREE_PAS_H * p[b, t] if (b, t) in cles_set else 0
             modele += s[b, t + 1] == s[b, t] + recharge - d.energie[i, t]
 
@@ -99,7 +114,8 @@ def construire(d: Donnees, p_max_kw=config.PUISSANCE_RACCORDEMENT_KW, minimiser_
 
     # (6) la semaine se répète
     for b, b_suivant in d.suivant.items():
-        modele += s[b_suivant, 0] <= s[b, T]
+        depart_suivant = s[b_suivant, 0] if niveaux_reference is None else niveaux_reference[b_suivant]
+        modele += depart_suivant <= s[b, T]
 
     return modele, x, p, s, cles
 
@@ -112,9 +128,16 @@ def solveur():
     return getattr(pulp, config.SOLVEUR)(msg=False, timeLimit=config.LIMITE_TEMPS_S)
 
 
-def resoudre(d: Donnees, p_max_kw=config.PUISSANCE_RACCORDEMENT_KW, minimiser_pic=False):
-    """Construit et résout le modèle ; renvoie une Solution (vide si pas de solution)."""
-    modele, x, p, s, cles = construire(d, p_max_kw, minimiser_pic)
+def resoudre(d: Donnees, p_max_kw=config.PUISSANCE_RACCORDEMENT_KW, minimiser_pic=False,
+             prix=None, debut=0, niveaux_debut=None, niveaux_reference=None):
+    """Construit et résout le modèle ; renvoie une Solution (vide si pas de solution).
+
+    Les paramètres sont ceux de construire(). Si debut > 0, la puissance avant debut vaut
+    0 et le niveau avant debut est inconnu (NaN) : ce sont des décisions déjà prises.
+    Le coût renvoyé est toujours calculé avec les vrais prix.
+    """
+    modele, x, p, s, cles = construire(d, p_max_kw, minimiser_pic, prix, debut,
+                                       niveaux_debut, niveaux_reference)
     statut, temps = lancer_resolution(modele, solveur())
     if statut != "Optimal":
         return Solution(statut, float("nan"), None, None, temps)
@@ -125,8 +148,8 @@ def resoudre(d: Donnees, p_max_kw=config.PUISSANCE_RACCORDEMENT_KW, minimiser_pi
     for (b, t) in cles:
         valeurs[rang[b], t] = pulp.value(p[b, t]) or 0.0
     puissance = pd.DataFrame(valeurs, index=d.bus, columns=range(T))
-    niveau = pd.DataFrame([[pulp.value(s[b, t]) for t in range(T + 1)] for b in d.bus],
-                          index=d.bus, columns=range(T + 1))
+    niveau = pd.DataFrame([[pulp.value(s[b, t]) if t >= debut else np.nan for t in range(T + 1)]
+                           for b in d.bus], index=d.bus, columns=range(T + 1))
     cout = float((puissance.to_numpy() * DUREE_PAS_H * d.prix).sum())
     return Solution(statut, cout, puissance, niveau, temps)
 

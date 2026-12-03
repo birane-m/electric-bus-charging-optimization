@@ -25,6 +25,7 @@ class Donnees:
     presence: np.ndarray    # 1 si le bus est au dépôt (taille nb_bus x T)
     energie: np.ndarray     # énergie retirée au départ de chaque service (nb_bus x T)
     suivant: dict           # bus -> bus dont il prend la place la semaine suivante
+    prix_prevision: np.ndarray = None  # prix prévus (semaine précédente), en €/kWh
 
     @property
     def nb_pas(self):
@@ -48,7 +49,9 @@ def charger_donnees(dossier=config.DOSSIER_PREPARE):
                    prix=pas.prix_eur_mwh.to_numpy() / 1000,  # €/MWh -> €/kWh
                    presence=presence.to_numpy(),
                    energie=energie,
-                   suivant=dict(zip(liaison.bus_physique, liaison.bus_semaine_suivante)))
+                   suivant=dict(zip(liaison.bus_physique, liaison.bus_semaine_suivante)),
+                   prix_prevision=(pas.prix_prevision_eur_mwh.to_numpy() / 1000
+                                   if "prix_prevision_eur_mwh" in pas else None))
 
 
 @dataclass
