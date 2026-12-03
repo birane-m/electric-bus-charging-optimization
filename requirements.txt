@@ -6,3 +6,4 @@ pulp>=2.8
 highspy>=1.7
 matplotlib>=3.8
 pytest>=8
+mistralai>=1.2
