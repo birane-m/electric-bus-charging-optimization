@@ -1,0 +1,79 @@
+\section{Modèle d'optimisation}
+\label{sec:modele}
+
+Cette section décrit le modèle en langage courant. Sa formulation mathématique complète
+(notations, variables, contraintes) sera écrite lors de la prochaine réunion et ajoutée
+dans une version ultérieure du document.
+
+\subsection{Reconstitution des journées des bus}
+\label{sec:habillage}
+Avant de planifier la recharge, il faut savoir quand chaque bus est au dépôt. Cette étape
+préalable transforme les courses du GTFS en journées de bus (\valide, décision D8).
+
+La méthode proposée (\proposition) traite chaque ligne séparément~: deux courses peuvent
+s'enchaîner si la seconde part du terminus où arrive la première, après un temps d'attente
+minimal. On cherche alors à couvrir toutes les courses de la journée avec le moins de bus
+possible. Ce problème se ramène à un problème d'affectation, ou de flot à coût minimal, et
+se résout en temps polynomial. Le temps d'attente minimal au terminus est à fixer
+(\ouvert, point P8).
+
+D'un jour à l'autre, le premier service du matin est confié au bus rentré le plus tôt la
+veille~: règle «~premier rentré, premier ressorti~» (\valide, décision D17). Le choix du bus
+en fonction de son niveau de batterie reste hors périmètre.
+
+\subsection{Décisions}
+Pour chaque bus et chaque quart d'heure, le modèle décide~:
+\begin{itemize}
+  \item si le bus est en charge~;
+  \item à quelle puissance il charge, entre zéro et la puissance maximale de la borne.
+\end{itemize}
+
+\subsection{Contraintes}
+\begin{itemize}
+  \item \textbf{Présence au dépôt}~: un bus ne peut charger que lorsqu'il est au dépôt.
+  \item \textbf{Bilan d'énergie}~: l'énergie de la batterie évolue avec la recharge au dépôt
+  et la consommation pendant le service.
+  \item \textbf{Énergie au départ}~: chaque bus doit partir avec assez d'énergie pour assurer
+  sa journée, avec une marge de sécurité.
+  \item \textbf{Limites de la batterie}~: le niveau de charge reste entre un minimum et un
+  maximum.
+  \item \textbf{Bornes}~: le nombre de bus en charge ne dépasse pas le nombre de points de
+  charge disponibles.
+  \item \textbf{Raccordement}~: la puissance totale appelée par le dépôt ne dépasse pas la
+  puissance maximale du raccordement.
+\end{itemize}
+
+\subsection{Objectifs}
+Le modèle poursuit deux objectifs qui se contredisent (\valide, décision D6)~:
+\begin{itemize}
+  \item minimiser le coût de l'énergie achetée, calculé avec les prix au quart d'heure~;
+  \item limiter le pic de puissance appelé, dont dépend le coût de l'abonnement.
+\end{itemize}
+Le compromis sera présenté sous forme d'une courbe~: pour chaque niveau de pic autorisé,
+le coût d'énergie minimal correspondant.
+
+La façon de représenter le coût du pic reste à choisir (\ouvert, point P1). En France, un
+site de cette taille paie surtout une puissance souscrite choisie à l'avance, avec des
+pénalités en cas de dépassement~; ce n'est pas tout à fait la même chose que «~minimiser le
+pic~», et ce choix change la fonction objectif.
+
+\subsection{Représentation des bornes}
+Le modèle ne suit pas quel bus est branché sur quelle borne~: il limite seulement le nombre
+de bus en charge en même temps au nombre de points de charge (\valide, décision D18). Cette
+version légère suffit à représenter le partage des 42 points entre 45 bus, avec beaucoup
+moins de variables binaires.
+
+\subsection{Choix encore ouverts}
+\begin{itemize}
+  \item \textbf{Solveur} (\ouvert, point P3)~: PuLP avec CBC ou HiGHS, OR-Tools, ou Gurobi
+  avec une licence académique.
+  \item \textbf{Incertitude} (\ouvert, point P4)~: le modèle est d'abord déterministe, avec
+  des prix et des consommations connus à l'avance, puis étendu à une version sous
+  incertitude (\valide, décision D7). La forme de l'incertitude (prix, consommation, ou les
+  deux) et la méthode restent à choisir.
+\end{itemize}
+
+\subsection{Référence de comparaison}
+Le modèle sera comparé à une recharge «~naïve~»~: chaque bus est branché à pleine puissance
+dès son arrivée au dépôt, jusqu'à ce que sa batterie soit pleine. La comparaison portera
+sur le coût de l'énergie, le pic de puissance et la valeur d'une bonne prévision des prix.

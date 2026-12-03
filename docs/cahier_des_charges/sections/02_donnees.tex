@@ -1,0 +1,105 @@
+\section{Données}
+\label{sec:donnees}
+
+Le modèle a besoin de quatre familles d'informations~: les horaires des bus, les prix de
+l'électricité, la consommation des bus et les caractéristiques techniques du dépôt. Les
+deux premières viennent de sources publiques réelles~; les deux dernières reposent sur des
+hypothèses documentées.
+
+\subsection{Horaires des bus}
+\label{sec:gtfs}
+
+\subsubsection{Source}
+Les horaires viennent du jeu de données d'Île-de-France Mobilités au format GTFS
+\cite{idfm-gtfs}. Le GTFS est un format standard~: un fichier compressé qui contient des
+tableaux décrivant les lignes, les arrêts et chaque course avec ses heures de passage.
+Le fichier ne couvre que les trente jours à venir et il est remplacé plusieurs fois par jour.
+\textbf{La version utilisée est celle téléchargée le 3 décembre 2026} (151~Mo), dont le
+calendrier couvre la période du 30 novembre 2026 au 1\textsuperscript{er} janvier 2027.
+Elle est conservée localement, car elle ne sera plus disponible en ligne dans un mois.
+
+\subsubsection{Premier contrôle}
+Le fichier contient 552\,882 courses, dont 424\,285 courses de bus. Le contrôle a porté
+sur la colonne \code{block_id}, qui indique normalement quelles courses sont assurées par
+le même véhicule.
+
+\begin{table}[htbp]\centering\small\renewcommand{\arraystretch}{1.22}
+\caption{Contrôle du fichier GTFS du 3 décembre 2026.}\label{tab:gtfs-controle}
+\begin{tabularx}{\textwidth}{@{}p{5.4cm}L@{}}\toprule
+Élément contrôlé & Constat\\\midrule
+Colonne \code{block_id} & Vide pour 100\,\% des courses, toutes lignes et tous exploitants confondus\\
+Fichier \code{object_codes_extension.txt} & Codes d'identification des courses et des arrêts, sans information sur les véhicules\\
+Dépôt de rattachement des lignes & Absent du format GTFS\\
+Trajets à vide (dépôt vers terminus) & Absents du format GTFS\\\bottomrule
+\end{tabularx}
+\sourcecalcul{fichiers \code{trips.txt}, \code{routes.txt} et \code{object_codes_extension.txt}, version du 3 décembre 2026}
+\end{table}
+
+\subsubsection{Conséquence}
+Les horaires décrivent des courses, pas des bus. Or le modèle a besoin de la journée
+complète de chaque bus~: ses heures de sortie et de rentrée au dépôt, et les kilomètres
+parcourus entre les deux. \textbf{La journée de chaque bus sera donc reconstituée}
+(décision D8). Cette étape, appelée habillage chez les opérateurs, consiste à enchaîner
+les courses compatibles d'une même ligne (un bus qui arrive au terminus peut repartir sur
+une course suivante au même terminus) en utilisant le moins de bus possible. C'est un
+problème d'optimisation classique, qui se résout en temps polynomial par un problème
+d'affectation ou de flot à coût minimal (section~\ref{sec:habillage}).
+
+Les deux autres manques sont couverts par des hypothèses~: un dépôt de rattachement choisi
+(section~\ref{sec:perimetre}) et une estimation des trajets à vide à partir des distances
+(\ouvert, point P6).
+
+\subsection{Prix de l'électricité}
+\label{sec:prix}
+
+\subsubsection{Source}
+Les prix utilisés sont ceux du marché \textit{day-ahead} français~: une enchère quotidienne
+qui fixe, la veille, le prix de gros de l'électricité pour chaque période du lendemain.
+Depuis le 1\textsuperscript{er} octobre 2025, ce prix est fixé au quart d'heure
+\cite{cre-15min}, ce qui correspond exactement au pas de temps du modèle.
+
+La source de référence est l'API publique \textbf{Energy-Charts} de l'institut Fraunhofer ISE
+\cite{energy-charts}, retenue à la place de la plateforme ENTSO-E (décision D3). Elle ne
+demande ni compte ni clé d'accès~: une requête du type
+\code{api.energy-charts.info/v2/price?bzn=FR&start=...&end=...} renvoie les prix d'une
+période. ENTSO-E reste une source de contrôle possible pour vérifier quelques jours.
+
+\subsubsection{Points d'attention}
+\begin{itemize}
+  \item \textbf{Licence.} Les prix français sont diffusés sous licence CC BY 4.0, avec
+  attribution aux données Bundesnetzagentur | SMARD.de (vérifié le 3 décembre 2026). Les
+  données brutes ne sont pas versionnées pour autant (section~\ref{sec:organisation}).
+  \item \textbf{Forme des prix.} Le passage au quart d'heure a créé des discontinuités de
+  prix «~en dents de scie~» entre la fin d'une heure et le début de la suivante
+  \cite{cre-15min}. Le modèle risque d'exploiter ces écarts~; le phénomène sera signalé
+  dans l'analyse des résultats.
+\end{itemize}
+
+\subsection{Consommation des bus}
+Les données réelles de consommation des bus sont rarement publiques. La consommation sera
+estimée par un modèle simplifié~: une consommation par kilomètre, majorée en hiver pour
+tenir compte du chauffage (\valide, décision D4). Les valeurs retenues sont
+\textbf{1,0~kWh/km} à température normale, majorés de \textbf{15\,\%} en hiver, soit
+1,15~kWh/km pour la semaine étudiée (\valide, décision D15). Elles reprennent une mesure
+sur une centaine de bus électriques~: 0,99~kWh/km pour les bus de 12~m entre 15 et 19\,°C,
+et une hausse moyenne de 14\,\% pendant les mois froids \cite{viriciti}. Un scénario
+«~hiver rigoureux~» à +30\,\% sera étudié avec l'incertitude.
+
+\subsection{Caractéristiques techniques du dépôt}
+Le dépôt des Mortemets dispose de 20 bornes doubles et de 2 bornes simples, soit 42 points
+de charge \cite{mortemets}. Les autres caractéristiques ne sont pas publiques et sont
+fixées par hypothèse (\valide, décisions D15 et D16)~:
+\begin{itemize}
+  \item \textbf{batterie de 460~kWh}, ordre de grandeur du Heuliez GX~337 Elec, bus
+  électrique de 12~m très répandu en France \cite{heuliez}~; le modèle exact des bus de
+  Versailles n'est pas connu~;
+  \item \textbf{niveau de charge entre 20\,\% et 95\,\%}, soit environ 345~kWh utilisables,
+  pour ménager la batterie et garder une réserve (convention, sans source précise)~;
+  \item \textbf{50~kW par point de charge}~: le bus le plus sollicité en semaine consomme
+  265~kWh, soit 5,3~heures de charge, pour une fenêtre de nuit d'au moins 5,6~heures~;
+  \item \textbf{raccordement de 2,1~MW} dans le cas de base, de quoi alimenter les 42 points
+  à pleine puissance, et \textbf{1,5~MW} en scénario, valeur qui rend le pilotage de la
+  recharge obligatoire.
+\end{itemize}
+Le niveau de charge des bus au début de la semaine sera traité dans la formulation du
+modèle (section~\ref{sec:modele}).

@@ -1,0 +1,55 @@
+\section{Présentation du projet}
+\label{sec:projet}
+
+\subsection{Finalité}
+Le projet consiste à construire un outil qui planifie la recharge des bus électriques d'un
+dépôt réel d'Île-de-France. L'outil décide quel bus charge, à quel moment et à quelle
+puissance, pour que chaque bus parte avec assez d'énergie, sans dépasser les capacités du
+dépôt et au coût le plus faible possible.
+
+Il poursuit deux objectifs complémentaires~:
+\begin{itemize}
+  \item \textbf{un objectif industriel}~: traiter un cas d'optimisation de bout en bout, des
+  données publiques brutes jusqu'à une décision chiffrée et comparée à une pratique simple~;
+  \item \textbf{un objectif de formation}~: mettre en pratique la modélisation en programmation
+  linéaire en nombres entiers (PLNE), la préparation de données réelles et, en dernière
+  phase, l'utilisation d'un modèle de langage comme interface d'un outil de calcul.
+\end{itemize}
+
+Le projet doit être présentable à un recruteur lors d'un entretien technique. L'auteur
+doit pouvoir expliquer chaque contrainte, chaque simplification et chaque choix d'outil,
+sans s'appuyer uniquement sur le code produit.
+
+\subsection{Contexte}
+Les opérateurs de bus franciliens convertissent leurs dépôts à l'électrique. Le modèle de
+référence retenu en Île-de-France est la recharge lente au dépôt, principalement la nuit,
+lorsque les bus ne circulent pas \cite{idfm-bus}. Un dépôt de bus électriques devient alors
+un gros consommateur d'électricité~: sa puissance de raccordement, son contrat de
+fourniture et l'heure à laquelle il recharge ses bus pèsent directement sur ses coûts.
+
+Deux évolutions récentes rendent la question plus intéressante. D'une part, les prix de
+gros de l'électricité varient fortement au cours de la journée, et ils sont fixés au quart
+d'heure depuis le 1\textsuperscript{er} octobre 2025 \cite{cre-15min}. D'autre part, les
+opérateurs développent le pilotage intelligent de la recharge, qui choisit les créneaux
+de charge en fonction des besoins de l'exploitation et du prix de l'électricité
+\cite{ratp-bus2025}. Le projet reproduit ce type de pilotage à l'échelle d'un dépôt.
+
+\subsection{Problématique}
+\begin{quote}\itshape
+Comment planifier la recharge des bus d'un dépôt pour garantir le service, respecter les
+limites du raccordement électrique et minimiser le coût de l'électricité, et quel compromis
+faut-il accepter entre le coût de l'énergie et le pic de puissance appelé~?
+\end{quote}
+
+Le compromis entre coût et pic est le cœur du projet. Concentrer la recharge sur les quarts
+d'heure les moins chers réduit la facture d'énergie, mais crée un pic de puissance élevé,
+qui coûte cher à l'abonnement. Étaler la recharge réduit le pic, mais oblige à acheter une
+partie de l'énergie plus cher. Le projet doit quantifier ce compromis.
+
+\subsection{Positionnement}
+Le projet repose sur des données publiques et sur des hypothèses explicites lorsque ces
+données manquent (consommation des bus, caractéristiques des bornes, contrat d'électricité).
+Il ne prétend pas reproduire exactement l'exploitation réelle du dépôt étudié~: il en
+reprend la structure et les ordres de grandeur. Les simplifications et leurs limites
+seront exposées dans la documentation~: savoir arbitrer entre réalisme et délai fait partie
+du travail demandé.

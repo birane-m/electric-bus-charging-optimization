@@ -1,0 +1,85 @@
+% Préambule du cahier des charges : compilation depuis main.tex.
+% Même charte graphique que le rapport du projet BAAC et le cahier des charges DVF.
+% Les textes de couverture et les couleurs peuvent être modifiés ci-dessous.
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\IfFileExists{french.ldf}{%
+  \usepackage[french]{babel}
+}{%
+  \usepackage{babel}
+  \babelprovide[main,import]{french}
+}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,left=23mm,right=23mm,top=25mm,bottom=21mm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{ragged2e}
+\usepackage{caption}
+\usepackage{placeins}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{hyperref}
+\setlength{\parindent}{0pt}
+
+\definecolor{anthracite}{HTML}{252728}
+\definecolor{terreCuite}{HTML}{A5553E}
+\definecolor{grisTexte}{HTML}{62666A}
+\definecolor{grisCredit}{HTML}{7B7E81}
+\definecolor{grisFond}{HTML}{F3F1EE}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\code}[1]{{\ttfamily\small\detokenize{#1}}}
+\newcommand{\sourcecalcul}[1]{\par\vspace{2pt}{\footnotesize\color{grisTexte}Source : #1.\par}}
+\newcommand{\bilan}[1]{\par\medskip\noindent{\sffamily\bfseries À retenir. }#1\par}
+
+% Statuts des choix, repris du cahier des charges BAAC.
+\newcommand{\valide}{Validé}
+\newcommand{\proposition}{\textcolor{terreCuite}{Proposition}}
+\newcommand{\ouvert}{\textcolor{terreCuite}{\bfseries Point ouvert}}
+
+\setlist{itemsep=2pt,topsep=4pt,leftmargin=*}
+\captionsetup{font=small,labelfont=bf,skip=7pt,justification=raggedright,singlelinecheck=false}
+\renewcommand{\figurename}{Figure}
+\renewcommand{\tablename}{Tableau}
+\setlength{\textfloatsep}{14pt plus 3pt minus 2pt}
+\setlength{\intextsep}{12pt plus 3pt minus 2pt}
+\setlength{\floatsep}{12pt plus 3pt minus 2pt}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.80}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.72}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+
+% Document court : numérotation par sections (1, 1.1...), sans chapitres.
+\renewcommand{\thesection}{\arabic{section}}
+\titleformat{\section}[display]
+  {\sffamily\bfseries\color{anthracite}}
+  {\color{terreCuite}\fontsize{10}{13}\selectfont SECTION \thesection}
+  {5pt}{\fontsize{19}{24}\selectfont}
+  [\vspace{2mm}{\color{terreCuite}\rule{18mm}{1.2pt}}]
+\titlespacing*{\section}{0pt}{22pt}{12pt}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{anthracite}}{\thesubsection}{0.7em}{}
+\titlespacing*{\subsection}{0pt}{13pt}{6pt}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{anthracite}}{}{0em}{}
+\titlespacing*{\subsubsection}{0pt}{9pt}{4pt}
+
+\newcommand{\titreRapport}{Planification de la recharge\\d'une flotte de bus électriques}
+\newcommand{\sousTitreRapport}{Cahier des charges\\Optimisation de la recharge dans un dépôt de bus}
+\newcommand{\perimetreRapport}{Dépôt des Mortemets (Versailles)\enspace\(\cdot\)\enspace Lignes 6201 et 6202\enspace\(\cdot\)\enspace Horaires GTFS et prix day-ahead}
+\newcommand{\depotRapport}{Dépôt GitHub : recharge-bus-electriques}
+\newcommand{\auteurRapport}{Papa Birane Mbengue}
+\newcommand{\formationRapport}{Élève ingénieur en informatique - Sup Galilée}
+\newcommand{\dateRapport}{Décembre 2026}
+\newcommand{\versionRapport}{Version 0.3 du 3 décembre 2026}
+
+\hypersetup{
+  pdftitle={Planification de la recharge d'une flotte de bus électriques - Cahier des charges},
+  pdfauthor={Papa Birane Mbengue},
+  pdfsubject={Optimisation de la recharge d'un dépôt de bus - PLNE},
+  hidelinks
+}

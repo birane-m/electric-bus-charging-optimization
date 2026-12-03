@@ -1,0 +1,49 @@
+\begin{titlepage}
+\thispagestyle{empty}
+\sffamily\color{anthracite}
+
+% Repère de couleur discret et composition alignée à gauche (charte du rapport BAAC).
+{\color{terreCuite}\rule{18mm}{1.6pt}\par}
+\vspace{9mm}
+
+{\bfseries\fontsize{30}{36}\selectfont \titreRapport\par}
+\vspace{7mm}
+
+{\fontsize{14}{20}\selectfont \sousTitreRapport\par}
+\vspace{6mm}
+
+{\color{grisTexte}\fontsize{10.5}{15}\selectfont \perimetreRapport\par}
+\vspace{18mm}
+
+% Motif décoratif dessiné en TikZ : il ne représente aucune donnée réelle.
+\begin{tikzpicture}[x=\textwidth/24,y=1cm]
+  % Barres : puissance de recharge appelée heure par heure (forme imaginaire).
+  \foreach \i/\h in {0/3.6,1/3.9,2/4.1,3/4.2,4/3.8,5/2.9,6/1.2,7/0.5,8/0.4,
+                     9/0.6,10/0.8,11/0.7,12/1.1,13/1.3,14/1.0,15/0.6,16/0.4,
+                     17/0.3,18/0.4,19/0.6,20/1.0,21/1.8,22/2.6,23/3.2}{
+    \fill[grisFond] (\i+0.12,0) rectangle (\i+0.88,\h);
+  }
+  % Courbe : prix de l'électricité (forme imaginaire).
+  \draw[terreCuite,line width=1.6pt,rounded corners=2pt]
+    (0.5,3.0) -- (2.5,2.6) -- (4.5,2.5) -- (6.5,4.4) -- (8.5,5.6) -- (10.5,4.6)
+    -- (12.5,3.4) -- (14.5,3.6) -- (16.5,4.8) -- (18.5,6.0) -- (20.5,5.2) -- (23.5,3.6);
+  \draw[grisCredit,line width=0.4pt] (0,0) -- (24,0);
+\end{tikzpicture}\par
+\vspace{2mm}
+{\color{grisCredit}\fontsize{8}{11}\selectfont Illustration décorative, sans valeurs réelles\par}
+
+\vfill
+\begin{minipage}[b]{0.70\textwidth}
+  {\bfseries\fontsize{12}{16}\selectfont \auteurRapport\par}
+  \vspace{1.5mm}
+  {\color{grisTexte}\fontsize{9.5}{13}\selectfont \formationRapport\par}
+  \vspace{1mm}
+  {\color{grisTexte}\fontsize{9.5}{13}\selectfont \depotRapport\par}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.28\textwidth}
+  \raggedleft
+  {\color{grisTexte}\fontsize{10}{14}\selectfont \dateRapport\par}
+  \vspace{1mm}
+  {\color{grisCredit}\fontsize{8.5}{12}\selectfont Version 0.3\par}
+\end{minipage}
+\end{titlepage}

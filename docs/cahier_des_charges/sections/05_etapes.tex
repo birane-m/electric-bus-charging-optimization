@@ -1,0 +1,82 @@
+\section{Étapes et livrables}
+\label{sec:etapes}
+
+\subsection{Étapes}
+
+\begin{table}[htbp]\centering\small\renewcommand{\arraystretch}{1.22}
+\caption{Étapes du projet et état au 3 décembre 2026 (fin de journée).}\label{tab:etapes}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}LLp{1.6cm}@{}}\toprule
+Étape & Travail & Critère de passage & État\\\midrule
+1. Horaires & Extraction des lignes retenues, reconstitution des journées des bus, estimation de la consommation &
+Journées complètes et vérifiées pour chaque bus de la semaine & Réalisée\\
+2. Prix et données d'entrée & Téléchargement des prix, assemblage des données du modèle au pas de 15 minutes &
+Une table par bus et par quart d'heure, contrôlée & Réalisée\\
+3. Modèle déterministe & Formulation PLNE, résolution, courbe coût et pic &
+Solution réalisable vérifiée par un contrôle indépendant des contraintes & À faire\\
+4. Incertitude & Version sous incertitude des prix ou de la consommation &
+Gain ou perte mesuré par rapport au modèle déterministe & À faire\\
+5. Comparaison & Recharge naïve, économie réalisée, valeur d'une bonne prévision &
+Résultats chiffrés, interprétés et accompagnés de leurs limites & À faire\\
+6. Assistant & Agent LLM qui interroge le modèle en français &
+Réponses toujours issues du solveur, scénarios de démonstration enregistrés & À faire\\
+7. Documentation & README, rapport final LaTeX, démonstration &
+Reproduction possible à partir de la documentation seule & À faire\\\bottomrule
+\end{tabularx}
+\end{table}
+
+La préparation des données (étapes 1 et 2) dispose d'environ une semaine. Si elle déborde,
+les hypothèses sont simplifiées plutôt que le calendrier allongé.
+
+\subsection{Phase agentique}
+\label{sec:agent}
+La dernière phase ajoute un assistant destiné au responsable du dépôt. Il permet de poser
+des questions au modèle en français, sans toucher au code, par exemple~: «~Et si la
+borne~3 tombe en panne demain~?~», «~Combien j'économise si je baisse le pic de puissance
+de 10\,\%~?~», «~Que se passe-t-il si deux bus de plus sont ajoutés sur une ligne~?~».
+
+\subsubsection{Principe}
+Le modèle de langage ne remplace pas le solveur~: il sert d'interface et d'orchestrateur.
+Il comprend la question, choisit les outils à appeler, le programme Python les exécute et
+relance le solveur, puis le modèle de langage reformule le résultat en termes simples.
+Toutes les décisions et tous les chiffres restent calculés par le modèle d'optimisation.
+
+\subsubsection{Exigences}
+\begin{itemize}
+  \item \textbf{Peu d'outils, bien définis}~: désactiver une borne, modifier un paramètre,
+  relancer la résolution, lire les résultats.
+  \item \textbf{Vérification des appels}~: le programme contrôle que les outils ont vraiment
+  été appelés~; les chiffres affichés viennent toujours du solveur, jamais du texte produit
+  par le modèle de langage.
+  \item \textbf{Indépendance du fournisseur}~: le fournisseur, le nom du modèle et la clé
+  d'accès sont lus dans un fichier de configuration (\code{.env}, jamais versionné).
+\end{itemize}
+
+\subsubsection{Choix du modèle de langage}
+Le modèle retenu est Mistral, avec son offre d'accès gratuite (\valide, décision D10). Le
+montant exact de l'offre gratuite sera vérifié au moment de commencer cette phase. Une
+option locale avec Ollama et un petit modèle sera documentée, pour que la démonstration
+puisse être lancée sans compte ni clé. Gemini constitue une alternative gratuite si Mistral
+pose problème.
+
+\subsection{Livrables}
+À la fin du projet, le dépôt doit contenir~:
+\begin{enumerate}
+  \item les scripts de téléchargement et de préparation des données~;
+  \item le module de reconstitution des journées des bus~;
+  \item le modèle PLNE, en version déterministe puis sous incertitude~;
+  \item les scripts d'expériences et les figures de comparaison~;
+  \item l'assistant en français, avec une courte vidéo ou un GIF de démonstration~;
+  \item un README clair et un rapport final en LaTeX, selon la même charte que ce document.
+\end{enumerate}
+
+\subsection{Critères de réussite}
+Le projet est considéré comme terminé lorsque~:
+\begin{itemize}
+  \item les sources, les hypothèses et les simplifications sont documentées~;
+  \item les résultats peuvent être reproduits de zéro en suivant le README~;
+  \item chaque solution du modèle est vérifiée par un contrôle indépendant des contraintes~;
+  \item l'écart avec la recharge naïve est chiffré, interprété et accompagné de ses limites~;
+  \item aucune donnée brute ni aucune clé d'accès ne figure dans le dépôt~;
+  \item l'auteur peut expliquer chaque contrainte et chaque choix sans s'appuyer
+  uniquement sur le code.
+\end{itemize}

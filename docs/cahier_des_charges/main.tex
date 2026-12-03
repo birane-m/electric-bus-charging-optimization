@@ -1,0 +1,47 @@
+% Cahier des charges du projet recharge-bus-electriques.
+% Compiler ce fichier avec pdfLaTeX, deux fois (pour le sommaire).
+\documentclass[11pt,a4paper]{report}
+\input{preambule}
+
+% Présentation commune des titres non numérotés (charte du rapport BAAC).
+\newcommand{\titrePreliminaire}[1]{%
+  {\sffamily\color{anthracite}\bfseries\fontsize{24}{29}\selectfont #1\par}%
+  \vspace{5mm}%
+  {\color{terreCuite}\rule{18mm}{1.2pt}\par}%
+  \vspace{8mm}%
+}
+\setcounter{tocdepth}{1}
+
+\begin{document}
+\renewcommand{\contentsname}{Sommaire}
+\renewcommand{\figurename}{Figure}
+\renewcommand{\tablename}{Tableau}
+\input{page_de_garde}
+
+\pagestyle{plain}
+\color{anthracite}
+\setlength{\parskip}{7pt}
+\setlength{\emergencystretch}{2em}
+\fontsize{11}{15}\selectfont
+
+\pagenumbering{roman}
+\pdfbookmark[0]{Objet du document}{objet}
+\titrePreliminaire{Objet du document}
+\input{sections/00_objet}
+\clearpage
+
+\pdfbookmark[0]{Sommaire}{sommaire}
+{\setlength{\parskip}{0pt}\fontsize{10}{12.5}\selectfont
+\tableofcontents}
+\clearpage
+
+\pagenumbering{arabic}
+\input{sections/01_projet}
+\input{sections/02_donnees}
+\input{sections/03_perimetre}
+\input{sections/04_modele}
+\input{sections/05_etapes}
+\input{sections/06_organisation}
+\input{sections/07_decisions}
+\input{references}
+\end{document}

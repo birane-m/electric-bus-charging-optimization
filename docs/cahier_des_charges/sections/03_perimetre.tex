@@ -1,0 +1,64 @@
+\section{Périmètre}
+\label{sec:perimetre}
+
+\subsection{Dépôt et lignes}
+Le projet étudie le dépôt de bus des Mortemets, à Versailles, qui recharge les bus
+électriques des lignes 6201 et 6202 du réseau de Versailles \cite{mortemets} (décision D9).
+Ce choix présente trois avantages~:
+\begin{itemize}
+  \item le dépôt est réel et équipé pour la recharge électrique, avec un nombre de points de
+  charge connu, ce qui est rare dans les sources publiques~;
+  \item sa taille (une quarantaine de bus) est assez grande pour que l'optimisation ait un
+  intérêt, et assez petite pour que les calculs restent rapides~;
+  \item les lignes s'arrêtent la nuit, ce qui laisse plusieurs heures de recharge au dépôt.
+\end{itemize}
+
+\begin{table}[htbp]\centering\small\renewcommand{\arraystretch}{1.22}
+\caption{Lignes retenues, mesurées sur le mardi 8 décembre 2026.}\label{tab:lignes}
+\begin{tabularx}{\textwidth}{@{}p{1.3cm}Lp{1.7cm}p{2.0cm}p{2.3cm}@{}}\toprule
+Ligne & Terminus & Courses & Service & Bus en route au maximum\\\midrule
+6201 & Centre Commercial Parly~2 et Porte des Hauts-de-Seine & 278 & 5h20-1h01 & 21\\
+6202 & Gare de La Celle-Saint-Cloud et Porchefontaine & 241 & 5h30-2h10 & 21\\
+6203 & Hôpital André Mignot et Satory & 246 & 5h25-0h52 & 14\\\bottomrule
+\end{tabularx}
+\sourcecalcul{GTFS Île-de-France Mobilités du 3 décembre 2026, calcul à partir des heures de première et de dernière desserte de chaque course}
+\end{table}
+
+Le nombre de bus en route au maximum est une borne inférieure de la flotte nécessaire~:
+il ne compte pas le temps d'attente des bus aux terminus entre deux courses. La
+reconstitution des journées donnera le nombre réel de bus. Pour les lignes 6201 et 6202,
+l'ordre de grandeur est cohérent avec les 42 points de charge annoncés pour le dépôt.
+
+Les lignes 6201 et 6202 forment le \textbf{cas de base}. La reconstitution des journées
+(étape~1) aboutit à 45 bus en semaine pour 42 points de charge~: la nuit, au moins trois bus
+doivent attendre qu'un point se libère, et la contrainte sur les bornes est donc active dès
+le cas de base. La ligne 6203 est réservée à un \textbf{scénario d'extension}, qui
+accentuera cette tension.
+
+\subsection{Période étudiée}
+Le modèle porte sur une semaine type, du lundi au dimanche. La semaine retenue est
+\textbf{celle du 7 au 13 décembre 2026} (\valide, décision D12)~: une semaine ordinaire,
+couverte par le fichier GTFS et antérieure aux vacances de Noël, pendant lesquelles l'offre
+de bus est réduite.
+
+Les prix de l'électricité ne sont connus que pour le passé, alors que les horaires portent
+sur les semaines à venir. Le modèle utilise donc \textbf{les prix de la semaine du lundi
+23 au dimanche 29 novembre 2026}, alignés jour par jour sur la semaine des horaires~: le
+lundi 23 novembre avec le lundi 7 décembre, et ainsi de suite (\valide, décision D14).
+
+Ces prix sont disponibles immédiatement, ce qui évite d'attendre la publication de ceux de
+la semaine du 7 au 13 décembre et tient le calendrier du projet. La limite est que prix et
+horaires ne portent pas sur les mêmes jours~; elle est acceptable, car le modèle a surtout
+besoin de la forme des prix au cours de la journée, et le profil de deux semaines ordinaires
+de fin d'automne est comparable. Cette limite sera rappelée dans le rapport final.
+
+\subsection{Découpage du temps}
+La semaine est découpée en tranches de 15 minutes, soit 672 pas de temps (\valide,
+décision D5). Ce pas correspond à celui du marché \textit{day-ahead} et reste assez fin
+pour représenter les arrivées et départs des bus.
+
+\subsection{Hors périmètre}
+Ne font pas partie de cette version~: la recharge aux terminus, le vieillissement des
+batteries, la production d'électricité sur place (panneaux solaires), la revente d'énergie
+au réseau et le choix des bus sur les courses en fonction de leur batterie. Ces sujets
+pourront être cités comme extensions dans le rapport final.
