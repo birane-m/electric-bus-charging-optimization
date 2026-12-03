@@ -1,0 +1,19 @@
+# Données téléchargées ou produites : jamais versionnées (voir le cahier des charges)
+data/
+*.zip
+
+# Clés d'accès (API Mistral, etc.)
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# Fichiers intermédiaires LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
