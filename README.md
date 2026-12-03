@@ -6,8 +6,8 @@ parte avec assez d'énergie, sans dépasser les capacités du dépôt et au coû
 possible. Le cœur du problème est le compromis entre le coût de l'énergie et le pic de
 puissance appelé par le dépôt.
 
-**État : en cours.** Les données sont préparées et le modèle d'optimisation (PLNE) est
-écrit ; ses premiers résultats sont en cours de validation.
+**État : en cours.** Le modèle d'optimisation (PLNE) est écrit et validé ; l'étude de
+l'incertitude est en cours.
 
 ## Cas étudié
 
@@ -51,8 +51,8 @@ Autres graphiques : [puissance sur la semaine](experiences/resultats/figures/02_
 |---|---|---|
 | 1. Horaires | Extraction des courses et reconstitution des journées des bus | Réalisée |
 | 2. Données d'entrée | Prix de l'électricité et besoins en énergie au quart d'heure | Réalisée |
-| 3. Modèle déterministe | Formulation PLNE, résolution, compromis coût et pic | En cours |
-| 4. Incertitude | Version sous incertitude des prix ou de la consommation | À faire |
+| 3. Modèle déterministe | Formulation PLNE, résolution, compromis coût et pic | Réalisée |
+| 4. Incertitude | Prix inconnus à l'avance (horizon glissant), hiver rigoureux | En cours |
 | 5. Comparaison | Comparaison avec une recharge naïve | À faire |
 | 6. Assistant | Agent LLM qui interroge le modèle en français | À faire |
 
@@ -82,7 +82,7 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
 # 1. Télécharger le GTFS dans data/raw/IDFM-gtfs.zip (voir Sources ci-dessous)
-# 2. Télécharger les prix de l'électricité
+# 2. Télécharger les prix de l'électricité (semaine étudiée et semaine précédente)
 python -m src.donnees.telecharger_prix
 # 3. Extraire les courses, reconstituer les journées des bus, préparer les entrées
 python -m src.donnees.extraire_gtfs
@@ -92,6 +92,8 @@ python -m src.donnees.preparer_entrees
 python -m src.modele.modele
 python -m experiences.courbe_cout_pic
 python -m experiences.graphiques
+# 5. Incertitude sur les prix (horizon glissant)
+python -m experiences.prevision_prix
 ```
 
 Le fichier GTFS ne couvre que les 30 jours à venir : la version utilisée est celle du

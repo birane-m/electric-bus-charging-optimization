@@ -114,11 +114,26 @@ qui recalcule toutes les contraintes à partir des puissances de charge.
 
 \subsection{Choix encore ouverts}
 \begin{itemize}
-  \item \textbf{Incertitude} (\ouvert, point P4)~: le modèle est d'abord déterministe, avec
-  des prix et des consommations connus à l'avance, puis étendu à une version sous
-  incertitude (\valide, décision D7). La forme de l'incertitude (prix, consommation, ou les
-  deux) et la méthode restent à choisir.
+  \item \textbf{Incertitude}~: le modèle est d'abord déterministe, avec des prix et des
+  consommations connus à l'avance, puis étudié sous incertitude (\valide, décision D7). Deux
+  analyses sont retenues (\valide, décision D22)~: (A) des prix inconnus au-delà de ceux
+  déjà publiés, et (B) un hiver rigoureux, avec une consommation majorée de 30\,\%.
 \end{itemize}
+
+\subsection{Prix inconnus à l'avance~: horizon glissant}
+Les prix day-ahead du lendemain sont publiés chaque jour vers 13~h~: le soir, les prix de
+la nuit sont donc connus, mais pas ceux des jours suivants. L'analyse~A simule une
+\textbf{replanification quotidienne} (\valide, décision D23)~: au début de la semaine,
+puis chaque jour à 13~h, le modèle est résolu sur le reste de la semaine, avec les prix
+publiés jusqu'au lendemain soir et une prévision au-delà~; les décisions sont appliquées
+jusqu'à la replanification suivante, puis payées aux vrais prix. Les batteries repartent
+de leur niveau réel à chaque replanification.
+
+La prévision est le prix de la semaine précédente (16 au 22 novembre 2026), aligné jour
+par jour. Le samedi 21 novembre, absent d'Energy-Charts, est complété par les prix
+horaires publiés par Selectra (source EPEX SPOT). Deux références encadrent le résultat~:
+l'information parfaite (tous les prix connus, borne idéale) et une planification sans
+prévision (prix futurs supposés constants).
 
 \subsection{Référence de comparaison}
 Le modèle sera comparé à une recharge «~naïve~»~: chaque bus est branché à pleine puissance

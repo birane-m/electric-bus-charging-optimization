@@ -50,7 +50,11 @@ Pas besoin du tarif de puissance~; courbe directement lisible par le responsable
 D20 & 03/12/2026 & Semaine répétée~: chaque bus finit au moins aussi chargé que le bus dont il prend la place &
 Empêche de vider les batteries en fin de semaine~; niveau de départ laissé libre\\
 D21 & 03/12/2026 & PuLP avec le solveur HiGHS (CPLEX en option) &
-Gratuit, installable par pip, PuLP déjà utilisé pour le projet Ring Star\\\end{longtable}}
+Gratuit, installable par pip, PuLP déjà utilisé pour le projet Ring Star\\
+D22 & 03/12/2026 & Incertitude~: prix inconnus à l'avance (A), puis hiver rigoureux à +30\,\% (B) &
+Deux analyses simples, au message clair~; planning robuste reporté si le temps le permet\\
+D23 & 03/12/2026 & Analyse A en horizon glissant, prévision par la semaine précédente &
+Réaliste~: les prix du lendemain sont publiés chaque jour vers 13~h\\\end{longtable}}
 
 \subsection{Propositions à confirmer}
 \begin{itemize}
@@ -60,11 +64,10 @@ Gratuit, installable par pip, PuLP déjà utilisé pour le projet Ring Star\\\en
 \end{itemize}
 
 \subsection{Points ouverts}
-Les points P1 (coût du pic), P2 (représentation des bornes), P3 (solveur), P5 (paramètres
-techniques) et P7 (licence des prix) ont été tranchés le 3 décembre 2026 (décisions D15 à
-D21 et section~\ref{sec:prix}).
+Les points P1 (coût du pic), P2 (représentation des bornes), P3 (solveur), P4
+(incertitude), P5 (paramètres techniques) et P7 (licence des prix) ont été tranchés le
+3 décembre 2026 (décisions D15 à D23 et section~\ref{sec:prix}).
 \begin{itemize}
-  \item \textbf{P4. Incertitude}~: grandeurs incertaines (prix, consommation) et méthode.
   \item \textbf{P6. Trajets à vide}~: méthode d'estimation des distances entre le dépôt et
   les terminus.
   \item \textbf{P8. Temps d'attente minimal au terminus}~: valeur utilisée pour enchaîner
