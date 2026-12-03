@@ -3,7 +3,8 @@
 Ce script assemble les journées de bus (étape 1) et les prix de l'électricité en
 trois tables prêtes pour le modèle :
 
-    pas_de_temps.csv   les 672 quarts d'heure de la semaine, avec leur prix
+    pas_de_temps.csv   les 672 quarts d'heure de la semaine, avec leur prix réel et
+                       leur prix prévu (semaine précédente)
     services_bus.csv   chaque service de la semaine, avec son bus, ses quarts d'heure
                        de sortie et de rentrée, et l'énergie qu'il consomme
     presence_depot.csv une ligne par bus et par quart d'heure : 1 si le bus est au
@@ -34,20 +35,30 @@ def minutes_depuis_debut(jour, minutes):
     return (pd.Timestamp(jour) - DEBUT) / pd.Timedelta(minutes=1) + minutes
 
 
-def table_des_pas():
-    """Les 672 quarts d'heure de la semaine, chacun avec le prix du même quart d'heure de la semaine des prix."""
-    prix = pd.read_csv(config.FICHIER_PRIX)
+def prix_alignes(fichier, debut_semaine, debuts):
+    """Prix d'une semaine de référence, alignés sur des quarts d'heure donnés.
+
+    Chaque quart d'heure reçoit le prix du même jour de la semaine et de la même heure
+    dans la semaine de référence (le lundi 23 novembre pour un lundi, etc.).
+    """
+    prix = pd.read_csv(fichier)
     prix["horodatage"] = pd.to_datetime(prix.horodatage, utc=True).dt.tz_convert("Europe/Paris").dt.tz_localize(None)
     prix = prix.set_index("horodatage").prix_eur_mwh
+    reference = pd.Timestamp(debut_semaine)
+    correspondance = [reference + pd.Timedelta(days=d.dayofweek, hours=d.hour, minutes=d.minute) for d in debuts]
+    valeurs = prix.reindex(correspondance).to_numpy()
+    assert not pd.isna(valeurs).any(), f"prix manquant dans {fichier}"
+    return correspondance, valeurs
 
+
+def table_des_pas():
+    """Les 672 quarts d'heure de la semaine, avec le prix réel (semaine des prix, D14) et
+    le prix prévu (semaine précédente, utilisée comme prévision dans l'étape 4)."""
     debuts = pd.date_range(DEBUT, periods=config.NB_PAS, freq=f"{PAS}min")
-    semaine_prix = pd.Timestamp(config.DEBUT_SEMAINE_PRIX)
-    # Même jour de la semaine et même heure dans la semaine des prix (lundi 23 novembre = lundi).
-    correspondance = [semaine_prix + pd.Timedelta(days=d.dayofweek, hours=d.hour, minutes=d.minute) for d in debuts]
-    pas = pd.DataFrame({"pas": range(config.NB_PAS), "debut": debuts, "debut_prix": correspondance})
-    pas["prix_eur_mwh"] = prix.reindex(correspondance).to_numpy()
-    assert pas.prix_eur_mwh.notna().all(), "prix manquant pour un quart d'heure"
-    return pas
+    correspondance, prix = prix_alignes(config.FICHIER_PRIX, config.DEBUT_SEMAINE_PRIX, debuts)
+    _, prevision = prix_alignes(config.FICHIER_PRIX_PREVISION, config.DEBUT_SEMAINE_PREVISION, debuts)
+    return pd.DataFrame({"pas": range(config.NB_PAS), "debut": debuts, "debut_prix": correspondance,
+                         "prix_eur_mwh": prix, "prix_prevision_eur_mwh": prevision})
 
 
 def affecter_bus_physiques(services, nb_passes_max=20):

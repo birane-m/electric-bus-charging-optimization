@@ -56,6 +56,12 @@ TEMPS_MIN_DEPOT = 10
 DEBUT_SEMAINE_PRIX = "2026-11-23"
 FICHIER_PRIX = DOSSIER_BRUT / "prix_day_ahead_FR_20261123_20261129.csv"
 
+# Prévision des prix (étape 4) : la semaine précédente, du 16 au 22 novembre 2026.
+# Le samedi 21 manquait sur Energy-Charts : il est complété par les prix horaires
+# publiés par Selectra (source EPEX SPOT), répétés sur les quatre quarts d'heure.
+DEBUT_SEMAINE_PREVISION = "2026-11-16"
+FICHIER_PRIX_PREVISION = DOSSIER_BRUT / "prix_day_ahead_FR_20261116_20261122.csv"
+
 # --- Paramètres techniques validés le 3 décembre 2026 (D15 à D18) ------------
 
 # Consommation : 1,0 kWh/km à température normale, majorée de 15 % en hiver (D15).
@@ -96,3 +102,6 @@ LIMITE_TEMPS_S = 300      # temps maximal par résolution, en secondes
 
 # Pic autorisé utilisé pour illustrer une solution « pic limité » dans les graphiques.
 PIC_ILLUSTRATION_KW = 1000
+
+# Horizon glissant (étape 4) : chaque jour, les prix du lendemain sont publiés vers 13 h.
+HEURE_PUBLICATION_PRIX = 13

@@ -1,0 +1,5 @@
+planification,cout_eur,pic_kw,prix_moyen_paye_eur_mwh,temps_s,verification
+information parfaite,8144.59,2100,189.3,0.9,ok
+prévision (semaine précédente),8511.68,2100,197.8,10.4,ok
+sans prévision (prix constant),8424.71,2100,195.8,2.7,ok
+recharge naïve,10179.81,1787,,,référence
