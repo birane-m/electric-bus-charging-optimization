@@ -83,3 +83,11 @@ PUISSANCE_RACCORDEMENT_SCENARIO_KW = 1500
 DUREE_PAS_MIN = 15
 DEBUT_HORIZON = "2026-12-07 03:00"
 NB_PAS = 7 * 24 * 60 // DUREE_PAS_MIN  # 672
+
+# --- Solveur (D21) -----------------------------------------------------------
+
+# Nom de la classe de solveur de PuLP : "HiGHS" (par défaut, paquet highspy) ou
+# "CPLEX_CMD" (si CPLEX est installé). L'écart accepté avec l'optimum est celui de
+# HiGHS par défaut, 0,01 %.
+SOLVEUR = "HiGHS"
+LIMITE_TEMPS_S = 300      # temps maximal par résolution, en secondes
