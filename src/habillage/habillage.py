@@ -7,6 +7,8 @@ On reconstitue donc les journées en deux temps, pour chaque ligne et chaque jou
    sur une course qui part de ce même terminus, après une attente comprise entre
    ATTENTE_MIN_TERMINUS et ATTENTE_MAX_TERMINUS. Un service est une suite de courses
    faite d'une seule traite : le bus sort du dépôt, fait ses courses, puis rentre.
+   Un service trop long pour une batterie pendant un hiver rigoureux est coupé en deux
+   (décision D24) : le bus rentre au dépôt à un terminus et un autre bus prend le relais.
 
 2. Bus : on enchaîne les services. Un bus rentré au dépôt peut ressortir pour un autre
    service s'il reste au moins TEMPS_MIN_DEPOT minutes au dépôt entre les deux.
@@ -78,6 +80,33 @@ def trajet_a_vide(lat, lon):
     return km, km / config.VITESSE_HAUT_LE_PIED_KMH * 60
 
 
+def energie_prudente(km):
+    """Énergie (kWh) consommée sur `km` kilomètres pendant un hiver rigoureux."""
+    return km * config.CONSO_BASE_KWH_KM * (1 + config.MAJORATION_PRUDENTE)
+
+
+def couper_si_trop_long(chaine, km, lat_dep, lon_dep, lat_arr, lon_arr):
+    """Coupe une chaîne de courses tant qu'une partie dépasse l'autonomie d'une batterie.
+
+    L'énergie d'une partie compte ses courses et ses deux trajets à vide (sortie du dépôt
+    et retour). On coupe entre deux courses, à l'endroit qui équilibre le mieux l'énergie
+    des deux parties. Renvoie la liste des parties (chacune est une liste d'indices).
+    """
+    autonomie = config.CAPACITE_BATTERIE_KWH * (config.NIVEAU_MAX - config.NIVEAU_MIN)
+
+    def energie(partie):
+        aller, _ = trajet_a_vide(lat_dep[partie[0]], lon_dep[partie[0]])
+        retour, _ = trajet_a_vide(lat_arr[partie[-1]], lon_arr[partie[-1]])
+        return energie_prudente(km[partie].sum() + aller + retour)
+
+    if len(chaine) < 2 or energie(chaine) <= autonomie:
+        return [chaine]
+    coupure = min(range(1, len(chaine)),
+                  key=lambda k: abs(energie(chaine[:k]) - energie(chaine[k:])))
+    return (couper_si_trop_long(chaine[:coupure], km, lat_dep, lon_dep, lat_arr, lon_arr)
+            + couper_si_trop_long(chaine[coupure:], km, lat_dep, lon_dep, lat_arr, lon_arr))
+
+
 def habiller_ligne_jour(courses, attente_min=config.ATTENTE_MIN_TERMINUS,
                         attente_max=config.ATTENTE_MAX_TERMINUS):
     """Reconstitue les services et les bus d'une ligne pour un jour donné.
@@ -97,6 +126,13 @@ def habiller_ligne_jour(courses, attente_min=config.ATTENTE_MIN_TERMINUS,
         return term_arr[i] == term_dep[j] and attente_min <= attente <= attente_max
 
     chaines = enchainer(dep, arr, courses_compatibles)
+    km = courses.km.to_numpy()
+    chaines = [partie for chaine in chaines
+               for partie in couper_si_trop_long(chaine, km, courses.lat_depart.to_numpy(),
+                                                 courses.lon_depart.to_numpy(),
+                                                 courses.lat_arrivee.to_numpy(),
+                                                 courses.lon_arrivee.to_numpy())]
+    chaines.sort(key=lambda chaine: dep[chaine[0]])
 
     services = []
     courses["service"] = ""

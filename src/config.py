@@ -49,6 +49,11 @@ VITESSE_HAUT_LE_PIED_KMH = 25
 # Temps minimal passé au dépôt entre deux services d'un même bus, en minutes.
 TEMPS_MIN_DEPOT = 10
 
+# Autonomie : un service doit rester faisable avec une batterie pleine pendant un hiver
+# rigoureux (consommation majorée de 30 %, D24). Un service plus long est coupé en deux
+# à un terminus : le bus rentre au dépôt et un autre bus prend le relais.
+MAJORATION_PRUDENTE = 0.30
+
 # --- Prix de l'électricité (D3, D14) -----------------------------------------
 
 # Prix day-ahead France de la semaine du lundi 23 au dimanche 29 novembre 2026,
