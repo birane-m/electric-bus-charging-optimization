@@ -52,11 +52,13 @@ Toutes les décisions et tous les chiffres restent calculés par le modèle d'op
 \end{itemize}
 
 \subsubsection{Choix du modèle de langage}
-Le modèle retenu est Mistral, avec son offre d'accès gratuite (\valide, décision D10). Le
-montant exact de l'offre gratuite sera vérifié au moment de commencer cette phase. Une
-option locale avec Ollama et un petit modèle sera documentée, pour que la démonstration
-puisse être lancée sans compte ni clé. Gemini constitue une alternative gratuite si Mistral
-pose problème.
+Le modèle prévu était Mistral, avec son offre d'accès gratuite (décision D10). Au moment de
+commencer cette phase, l'offre gratuite de Mistral ne donnait plus accès à l'API (refus
+avec le code 402). L'assistant utilise donc par défaut un \textbf{modèle local avec
+Ollama} (Qwen3 4B Instruct, une variante qui répond sans phase de réflexion, donc plus vite), gratuit, sans compte ni clé, que n'importe qui peut relancer
+(\valide, décision D26). Le code reste indépendant du fournisseur~: Mistral fonctionne
+tel quel avec une offre disposant d'un budget API, par un simple réglage du fichier
+\code{.env}.
 
 \subsection{Livrables}
 À la fin du projet, le dépôt doit contenir~:
