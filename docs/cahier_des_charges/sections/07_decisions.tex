@@ -44,7 +44,13 @@ Comparaison possible avec la recharge naïve~; scénario où la limite bloque\\
 D17 & 03/12/2026 & Reprise du matin par le bus rentré le plus tôt la veille &
 Règle simple et courante~; donne des fenêtres de nuit d'au moins 5,6~heures\\
 D18 & 03/12/2026 & Limite du nombre de bus en charge, sans affectation explicite aux bornes &
-Suffit pour 45 bus et 42 points~; modèle plus léger et plus rapide à écrire\\\end{longtable}}
+Suffit pour 45 bus et 42 points~; modèle plus léger et plus rapide à écrire\\
+D19 & 03/12/2026 & Pic traité par la méthode epsilon-contrainte (limite de pic que l'on fait varier) &
+Pas besoin du tarif de puissance~; courbe directement lisible par le responsable du dépôt\\
+D20 & 03/12/2026 & Semaine répétée~: chaque bus finit au moins aussi chargé que le bus dont il prend la place &
+Empêche de vider les batteries en fin de semaine~; niveau de départ laissé libre\\
+D21 & 03/12/2026 & PuLP avec le solveur HiGHS (CPLEX en option) &
+Gratuit, installable par pip, PuLP déjà utilisé pour le projet Ring Star\\\end{longtable}}
 
 \subsection{Propositions à confirmer}
 \begin{itemize}
@@ -54,12 +60,10 @@ Suffit pour 45 bus et 42 points~; modèle plus léger et plus rapide à écrire\
 \end{itemize}
 
 \subsection{Points ouverts}
-Les points P2 (représentation des bornes), P5 (paramètres techniques) et P7 (licence des
-prix) ont été tranchés le 3 décembre 2026 (décisions D15 à D18 et section~\ref{sec:prix}).
+Les points P1 (coût du pic), P2 (représentation des bornes), P3 (solveur), P5 (paramètres
+techniques) et P7 (licence des prix) ont été tranchés le 3 décembre 2026 (décisions D15 à
+D21 et section~\ref{sec:prix}).
 \begin{itemize}
-  \item \textbf{P1. Coût du pic}~: pic simple à minimiser, ou puissance souscrite avec
-  pénalités de dépassement.
-  \item \textbf{P3. Solveur}~: PuLP avec CBC ou HiGHS, OR-Tools, ou Gurobi (licence académique).
   \item \textbf{P4. Incertitude}~: grandeurs incertaines (prix, consommation) et méthode.
   \item \textbf{P6. Trajets à vide}~: méthode d'estimation des distances entre le dépôt et
   les terminus.

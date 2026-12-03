@@ -1,9 +1,8 @@
 \section{Modèle d'optimisation}
 \label{sec:modele}
 
-Cette section décrit le modèle en langage courant. Sa formulation mathématique complète
-(notations, variables, contraintes) sera écrite lors de la prochaine réunion et ajoutée
-dans une version ultérieure du document.
+Cette section décrit d'abord le modèle en langage courant, puis donne sa formulation
+mathématique (section~\ref{sec:formulation}), arrêtée lors de la réunion du 3 décembre 2026.
 
 \subsection{Reconstitution des journées des bus}
 \label{sec:habillage}
@@ -18,8 +17,13 @@ se résout en temps polynomial. Le temps d'attente minimal au terminus est à fi
 (\ouvert, point P8).
 
 D'un jour à l'autre, le premier service du matin est confié au bus rentré le plus tôt la
-veille~: règle «~premier rentré, premier ressorti~» (\valide, décision D17). Le choix du bus
-en fonction de son niveau de batterie reste hors périmètre.
+veille~: règle «~premier rentré, premier ressorti~» (\valide, décision D17). Comme la
+semaine se répète (décision D20), cette règle tient aussi compte des bus rentrés tard le
+dimanche soir~: sans cela, un bus rentré à 2h30 le lundi matin après un long service
+pouvait être chargé d'un nouveau long service dès 6h, ce qui rendait le modèle infaisable.
+Un bus peut ainsi finir la semaine à la place d'un autre bus au début de la suivante~; le
+niveau de batterie est reporté entre ces deux bus. Le choix du bus en fonction de son
+niveau de batterie reste hors périmètre.
 
 \subsection{Décisions}
 Pour chaque bus et chaque quart d'heure, le modèle décide~:
@@ -49,13 +53,17 @@ Le modèle poursuit deux objectifs qui se contredisent (\valide, décision D6)~:
   \item minimiser le coût de l'énergie achetée, calculé avec les prix au quart d'heure~;
   \item limiter le pic de puissance appelé, dont dépend le coût de l'abonnement.
 \end{itemize}
-Le compromis sera présenté sous forme d'une courbe~: pour chaque niveau de pic autorisé,
-le coût d'énergie minimal correspondant.
+Le pic est traité par la \textbf{méthode epsilon-contrainte} (\valide, décision D19)~: on
+minimise le coût de l'énergie sous une limite de pic $P_{\max}$, que l'on fait varier du
+plus petit pic possible jusqu'à la puissance du raccordement. On obtient la courbe «~coût
+minimal en fonction du pic autorisé~». Cette méthode évite de fixer un tarif de puissance
+(un site de cette taille paie une puissance souscrite choisie à l'avance, avec des
+pénalités de dépassement)~: la courbe montre directement ce que coûte chaque kilowatt de
+pic en moins.
 
-La façon de représenter le coût du pic reste à choisir (\ouvert, point P1). En France, un
-site de cette taille paie surtout une puissance souscrite choisie à l'avance, avec des
-pénalités en cas de dépassement~; ce n'est pas tout à fait la même chose que «~minimiser le
-pic~», et ce choix change la fonction objectif.
+Seul, l'objectif de coût conduirait le modèle à charger tous les bus en même temps aux
+quarts d'heure les moins chers, et donc à un pic maximal~: la limite $P_{\max}$ est
+indispensable.
 
 \subsection{Représentation des bornes}
 Le modèle ne suit pas quel bus est branché sur quelle borne~: il limite seulement le nombre
@@ -63,10 +71,49 @@ de bus en charge en même temps au nombre de points de charge (\valide, décisio
 version légère suffit à représenter le partage des 42 points entre 45 bus, avec beaucoup
 moins de variables binaires.
 
+\subsection{Formulation mathématique}
+\label{sec:formulation}
+
+\begin{table}[htbp]\centering\small\renewcommand{\arraystretch}{1.22}
+\caption{Notations du modèle.}\label{tab:notations}
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}L@{}}\toprule
+Notation & Signification\\\midrule
+$b \in \mathcal{B}$, $t \in \{0,\dots,671\}$ & bus de la flotte (45), quarts d'heure de la semaine\\
+$a_{b,t}$ & donnée~: 1 si le bus $b$ est au dépôt pendant tout le quart d'heure $t$\\
+$c_t$ & donnée~: prix de l'électricité au quart d'heure $t$ (€/kWh)\\
+$e_{b,t}$ & donnée~: énergie du service qui commence au quart d'heure $t$ (kWh), retirée au départ\\
+$\sigma(b)$ & donnée~: bus dont $b$ prend la place la semaine suivante\\
+$x_{b,t} \in \{0,1\}$ & décision~: 1 si le bus est branché (défini seulement si $a_{b,t}=1$)\\
+$p_{b,t} \ge 0$ & décision~: puissance de charge (kW)\\
+$s_{b,t}$ & état~: énergie dans la batterie au début du quart d'heure $t$ (kWh)\\
+$P_{\max}$ & paramètre~: pic autorisé (kW), au plus 2\,100\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{align*}
+\min \quad & \sum_{t}\sum_{b} c_t \times 0{,}25\, p_{b,t}\\
+\text{s.c.} \quad & p_{b,t} \le 50\, x_{b,t} && \text{on ne charge que branché}\\
+& 0{,}20 \times 460 \le s_{b,t} \le 0{,}95 \times 460 && \text{limites de la batterie}\\
+& s_{b,t+1} = s_{b,t} + 0{,}25\, p_{b,t} - e_{b,t} && \text{bilan d'énergie}\\
+& \textstyle\sum_{b} x_{b,t} \le 42 && \text{points de charge}\\
+& \textstyle\sum_{b} p_{b,t} \le P_{\max} && \text{pic autorisé}\\
+& s_{\sigma(b),0} \le s_{b,672} && \text{la semaine se répète}
+\end{align*}
+
+Le facteur 0,25 convertit une puissance (kW) maintenue un quart d'heure en énergie (kWh).
+La règle «~assez d'énergie au départ~» n'a pas besoin d'être écrite~: la batterie devant
+rester au-dessus de 20\,\% après le retrait de l'énergie du service, le bus part toujours
+avec assez d'énergie. Le niveau de départ est laissé libre, mais chaque bus doit finir la
+semaine au moins aussi chargé que le bus dont il prend la place (\valide, décision D20)~;
+sans cette règle, le modèle viderait les batteries en fin de semaine.
+
+Le modèle compte environ 15\,600 variables binaires et 61\,000 variables au total. Il est
+écrit avec PuLP et résolu avec HiGHS (\valide, décision D21)~; CPLEX peut être utilisé à la
+place par un simple paramètre. Chaque solution est contrôlée par un programme indépendant
+qui recalcule toutes les contraintes à partir des puissances de charge.
+
 \subsection{Choix encore ouverts}
 \begin{itemize}
-  \item \textbf{Solveur} (\ouvert, point P3)~: PuLP avec CBC ou HiGHS, OR-Tools, ou Gurobi
-  avec une licence académique.
   \item \textbf{Incertitude} (\ouvert, point P4)~: le modèle est d'abord déterministe, avec
   des prix et des consommations connus à l'avance, puis étendu à une version sous
   incertitude (\valide, décision D7). La forme de l'incertitude (prix, consommation, ou les

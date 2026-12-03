@@ -6,8 +6,8 @@ parte avec assez d'énergie, sans dépasser les capacités du dépôt et au coû
 possible. Le cœur du problème est le compromis entre le coût de l'énergie et le pic de
 puissance appelé par le dépôt.
 
-**État : en cours.** Les données sont préparées ; le modèle d'optimisation (PLNE) est la
-prochaine étape.
+**État : en cours.** Les données sont préparées et le modèle d'optimisation (PLNE) est
+écrit ; ses premiers résultats sont en cours de validation.
 
 ## Cas étudié
 
@@ -26,7 +26,7 @@ Le cadrage complet, les hypothèses et le registre des décisions sont dans le
 |---|---|---|
 | 1. Horaires | Extraction des courses et reconstitution des journées des bus | Réalisée |
 | 2. Données d'entrée | Prix de l'électricité et besoins en énergie au quart d'heure | Réalisée |
-| 3. Modèle déterministe | Formulation PLNE, résolution, compromis coût et pic | À faire |
+| 3. Modèle déterministe | Formulation PLNE, résolution, compromis coût et pic | En cours |
 | 4. Incertitude | Version sous incertitude des prix ou de la consommation | À faire |
 | 5. Comparaison | Comparaison avec une recharge naïve | À faire |
 | 6. Assistant | Agent LLM qui interroge le modèle en français | À faire |
@@ -39,10 +39,12 @@ recharge-bus-electriques/
 |-- docs/
 |   |-- cahier_des_charges.pdf
 |   `-- cahier_des_charges/   sources LaTeX
+|-- experiences/           courbe coût / pic et comparaisons
 |-- src/
 |   |-- config.py          paramètres et hypothèses du projet
 |   |-- donnees/           téléchargement et préparation des données
-|   `-- habillage/         reconstitution des journées des bus
+|   |-- habillage/         reconstitution des journées des bus
+|   `-- modele/            modèle PLNE (PuLP + HiGHS), vérification, recharge naïve
 `-- requirements.txt
 ```
 
@@ -51,7 +53,7 @@ recharge-bus-electriques/
 Les données ne sont pas versionnées : les scripts permettent de les retrouver.
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
 # 1. Télécharger le GTFS dans data/raw/IDFM-gtfs.zip (voir Sources ci-dessous)
@@ -61,6 +63,9 @@ python -m src.donnees.telecharger_prix
 python -m src.donnees.extraire_gtfs
 python -m src.habillage.habillage
 python -m src.donnees.preparer_entrees
+# 4. Résoudre le modèle, puis tracer la courbe coût / pic
+python -m src.modele.modele
+python -m experiences.courbe_cout_pic
 ```
 
 Le fichier GTFS ne couvre que les 30 jours à venir : la version utilisée est celle du
