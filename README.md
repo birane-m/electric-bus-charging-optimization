@@ -20,6 +20,31 @@ puissance appelé par le dépôt.
 Le cadrage complet, les hypothèses et le registre des décisions sont dans le
 [cahier des charges](docs/cahier_des_charges.pdf).
 
+## Premiers résultats
+
+Sur la semaine étudiée (45 bus, 42 points de charge), le modèle fait mieux que la
+recharge « naïve » (chaque bus branché à pleine puissance dès son arrivée) à la fois sur
+le coût de l'énergie et sur le pic de puissance :
+
+| Stratégie | Coût de l'énergie sur la semaine | Pic de puissance |
+|---|---|---|
+| Recharge naïve | 10 180 € | 1 787 kW |
+| Modèle, pic libre (2,1 MW) | 8 145 € (−20 %) | 2 100 kW |
+| Modèle, pic limité à 945 kW | 8 362 € (−18 %) | 945 kW (−47 %) |
+| Modèle, pic minimal | 9 550 € (−6 %) | 367 kW (−79 %) |
+
+La recharge naïve branche les bus dès leur retour, entre 20 h et 1 h, quand
+l'électricité est encore chère ; le modèle reporte la recharge au cœur de la nuit et
+profite des jours les moins chers de la semaine. Les montants dépendent du niveau des
+prix (très élevés en novembre 2026) ; les écarts en pourcentage sont plus parlants.
+
+![Coût en fonction du pic autorisé](experiences/resultats/figures/01_courbe_cout_pic.png)
+
+![Puissance du dépôt pendant une nuit](experiences/resultats/figures/03_puissance_une_nuit.png)
+
+Autres graphiques : [puissance sur la semaine](experiences/resultats/figures/02_puissance_semaine.png),
+[batterie d'un bus](experiences/resultats/figures/04_batterie_un_bus.png).
+
 ## Étapes
 
 | Étape | Contenu | État |
@@ -66,6 +91,7 @@ python -m src.donnees.preparer_entrees
 # 4. Résoudre le modèle, puis tracer la courbe coût / pic
 python -m src.modele.modele
 python -m experiences.courbe_cout_pic
+python -m experiences.graphiques
 ```
 
 Le fichier GTFS ne couvre que les 30 jours à venir : la version utilisée est celle du
