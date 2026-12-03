@@ -45,7 +45,7 @@ def prix_alignes(fichier, debut_semaine, debuts):
     prix["horodatage"] = pd.to_datetime(prix.horodatage, utc=True).dt.tz_convert("Europe/Paris").dt.tz_localize(None)
     prix = prix.set_index("horodatage").prix_eur_mwh
     reference = pd.Timestamp(debut_semaine)
-    correspondance = [reference + pd.Timedelta(days=d.dayofweek, hours=d.hour, minutes=d.minute) for d in debuts]
+    correspondance = [reference + pd.Timedelta(days=d.day_of_week, hours=d.hour, minutes=d.minute) for d in debuts]
     valeurs = prix.reindex(correspondance).to_numpy()
     assert not pd.isna(valeurs).any(), f"prix manquant dans {fichier}"
     return correspondance, valeurs
