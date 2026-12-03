@@ -91,3 +91,8 @@ NB_PAS = 7 * 24 * 60 // DUREE_PAS_MIN  # 672
 # HiGHS par défaut, 0,01 %.
 SOLVEUR = "HiGHS"
 LIMITE_TEMPS_S = 300      # temps maximal par résolution, en secondes
+
+# --- Expériences ---------------------------------------------------------------
+
+# Pic autorisé utilisé pour illustrer une solution « pic limité » dans les graphiques.
+PIC_ILLUSTRATION_KW = 1000
