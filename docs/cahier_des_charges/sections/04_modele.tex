@@ -16,6 +16,12 @@ possible. Ce problème se ramène à un problème d'affectation, ou de flot à c
 se résout en temps polynomial. Le temps d'attente minimal au terminus est à fixer
 (\ouvert, point P8).
 
+Un service doit rester faisable avec une batterie pleine pendant un hiver rigoureux
+(consommation majorée de 30\,\%)~; un service plus long est coupé en deux à un terminus~:
+le bus rentre au dépôt et un autre bus prend le relais (\valide, décision D24). Seuls deux
+services du samedi sur la ligne 6202 sont concernés~; le samedi, 24 bus sur 45 circulent,
+d'autres bus sont donc disponibles.
+
 D'un jour à l'autre, le premier service du matin est confié au bus rentré le plus tôt la
 veille~: règle «~premier rentré, premier ressorti~» (\valide, décision D17). Comme la
 semaine se répète (décision D20), cette règle tient aussi compte des bus rentrés tard le
@@ -134,6 +140,13 @@ par jour. Le samedi 21 novembre, absent d'Energy-Charts, est complété par les 
 horaires publiés par Selectra (source EPEX SPOT). Deux références encadrent le résultat~:
 l'information parfaite (tous les prix connus, borne idéale) et une planification sans
 prévision (prix futurs supposés constants).
+
+\subsection{Hiver rigoureux et planning prudent}
+L'analyse~B soumet les plannings à une consommation majorée de 30\,\% au lieu de 15\,\%.
+Elle mesure la robustesse du planning optimal calculé pour une consommation normale, la
+majoration maximale que le dépôt peut absorber en replanifiant, puis un \textbf{planning
+prudent}, calculé en supposant d'emblée +30\,\% (\valide, décision D25)~: aucun bus ne doit
+tomber en panne quelle que soit la météo, et l'on mesure le coût de cette sécurité.
 
 \subsection{Référence de comparaison}
 Le modèle sera comparé à une recharge «~naïve~»~: chaque bus est branché à pleine puissance

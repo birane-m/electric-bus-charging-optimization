@@ -6,8 +6,8 @@ parte avec assez d'énergie, sans dépasser les capacités du dépôt et au coû
 possible. Le cœur du problème est le compromis entre le coût de l'énergie et le pic de
 puissance appelé par le dépôt.
 
-**État : en cours.** Le modèle d'optimisation (PLNE) est écrit et validé ; l'étude de
-l'incertitude est en cours.
+**État : en cours.** Le modèle d'optimisation (PLNE) est validé et l'incertitude étudiée ;
+l'assistant en français est la prochaine étape.
 
 ## Cas étudié
 
@@ -28,10 +28,10 @@ le coût de l'énergie et sur le pic de puissance :
 
 | Stratégie | Coût de l'énergie sur la semaine | Pic de puissance |
 |---|---|---|
-| Recharge naïve | 10 180 € | 1 787 kW |
-| Modèle, pic libre (2,1 MW) | 8 145 € (−20 %) | 2 100 kW |
-| Modèle, pic limité à 945 kW | 8 362 € (−18 %) | 945 kW (−47 %) |
-| Modèle, pic minimal | 9 550 € (−6 %) | 367 kW (−79 %) |
+| Recharge naïve | 10 197 € | 1 787 kW |
+| Modèle, pic libre (2,1 MW) | 8 139 € (−20 %) | 2 100 kW |
+| Modèle, pic limité à 945 kW | 8 358 € (−18 %) | 945 kW (−47 %) |
+| Modèle, pic minimal | 9 558 € (−6 %) | 368 kW (−79 %) |
 
 La recharge naïve branche les bus dès leur retour, entre 20 h et 1 h, quand
 l'électricité est encore chère ; le modèle reporte la recharge au cœur de la nuit et
@@ -45,6 +45,23 @@ prix (très élevés en novembre 2026) ; les écarts en pourcentage sont plus pa
 Autres graphiques : [puissance sur la semaine](experiences/resultats/figures/02_puissance_semaine.png),
 [batterie d'un bus](experiences/resultats/figures/04_batterie_un_bus.png).
 
+### Incertitude
+
+**Prix inconnus à l'avance.** En replanifiant chaque jour à 13 h, quand les prix du
+lendemain sont publiés, on obtient 8 441 € sans aucune prévision au-delà : 85 % du gain
+maximal par rapport à la recharge naïve. Connaître parfaitement les prix de la semaine ne
+rapporterait qu'environ 300 € de plus. Prendre les prix de la semaine précédente comme
+prévision fait même un peu moins bien (8 503 €) : cette semaine-là était très différente,
+et une mauvaise prévision égare le modèle.
+
+**Hiver rigoureux (+30 % de consommation).** Le planning optimal laisse les batteries
+descendre jusqu'à la réserve de 20 % : appliqué tel quel pendant un hiver rigoureux, il
+viderait la batterie de 42 bus sur 45, alors que la recharge naïve, qui remplit les
+batteries à chaque retour, resterait sûre. Un planning prudent, calculé en supposant
++30 %, ne provoque aucune panne ; il achète 13 % d'énergie en plus (9 307 € contre
+8 139 €), mais cette énergie reste dans les batteries lors d'une semaine normale : le vrai
+prix de la sécurité est le léger surcoût par kWh, d'environ 1 %.
+
 ## Étapes
 
 | Étape | Contenu | État |
@@ -52,7 +69,7 @@ Autres graphiques : [puissance sur la semaine](experiences/resultats/figures/02_
 | 1. Horaires | Extraction des courses et reconstitution des journées des bus | Réalisée |
 | 2. Données d'entrée | Prix de l'électricité et besoins en énergie au quart d'heure | Réalisée |
 | 3. Modèle déterministe | Formulation PLNE, résolution, compromis coût et pic | Réalisée |
-| 4. Incertitude | Prix inconnus à l'avance (horizon glissant), hiver rigoureux | En cours |
+| 4. Incertitude | Prix inconnus à l'avance (horizon glissant), hiver rigoureux | Réalisée |
 | 5. Comparaison | Comparaison avec une recharge naïve | À faire |
 | 6. Assistant | Agent LLM qui interroge le modèle en français | À faire |
 
@@ -92,8 +109,9 @@ python -m src.donnees.preparer_entrees
 python -m src.modele.modele
 python -m experiences.courbe_cout_pic
 python -m experiences.graphiques
-# 5. Incertitude sur les prix (horizon glissant)
+# 5. Incertitude : prix inconnus à l'avance, puis hiver rigoureux
 python -m experiences.prevision_prix
+python -m experiences.hiver_rigoureux
 ```
 
 Le fichier GTFS ne couvre que les 30 jours à venir : la version utilisée est celle du
