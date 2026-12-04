@@ -101,7 +101,7 @@ plus rapide, inventait des chiffres.
 ## Structure du dépôt
 
 ```
-recharge-bus-electriques/
+electric-bus-charging-optimization/
 |-- data/
 |   |-- raw/               (non versionné) horaires et prix téléchargés
 |   `-- processed/         données préparées pour le modèle
