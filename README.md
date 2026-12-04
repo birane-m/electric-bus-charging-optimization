@@ -102,7 +102,9 @@ plus rapide, inventait des chiffres.
 
 ```
 recharge-bus-electriques/
-|-- data/                  (non versionné : fichiers téléchargés et préparés)
+|-- data/
+|   |-- raw/               (non versionné) horaires et prix téléchargés
+|   `-- processed/         données préparées pour le modèle
 |-- docs/
 |   |-- rapport_technique.pdf
 |   |-- rapport/           sources LaTeX du rapport
@@ -121,12 +123,16 @@ recharge-bus-electriques/
 
 ## Reproduire les résultats
 
-Les données ne sont pas versionnées : les scripts permettent de les retrouver.
-
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+```
 
+Les données préparées sont fournies dans [`data/processed/`](data/processed/) : le modèle,
+les expériences, les tests et l'assistant se lancent directement, à partir de l'étape 4
+ci-dessous. Les étapes 1 à 3 recalculent ces données à partir des sources brutes.
+
+```bash
 # 1. Télécharger le GTFS dans data/raw/IDFM-gtfs.zip (voir Sources ci-dessous)
 # 2. Télécharger les prix de l'électricité (semaine étudiée et semaine précédente)
 python -m src.donnees.telecharger_prix
@@ -154,13 +160,15 @@ python -m src.agent.chat                 # dans le terminal
 streamlit run src/agent/page_web.py      # ou dans une page web (http://localhost:8501)
 ```
 
-Le fichier GTFS ne couvre que les 30 jours à venir : la version utilisée est celle du
-3 décembre 2026.
+Le fichier GTFS ne couvre que les 30 jours à venir : la version utilisée, celle du
+3 décembre 2026, ne restera donc pas téléchargeable, d'où la mise à disposition des
+données préparées.
 
 ## Sources et licences
 
 - **Horaires** : Île-de-France Mobilités, *Horaires prévus sur les lignes de transport en
-  commun d'Île-de-France (GTFS)*, licence ODbL.
+  commun d'Île-de-France (GTFS)*, licence ODbL ; les données dérivées de `data/processed/`
+  sont diffusées sous la même licence.
   Fichier : <https://eu.ftp.opendatasoft.com/stif/GTFS/IDFM-gtfs.zip>
 - **Prix de l'électricité** : prix day-ahead France via l'API
   [Energy-Charts](https://api.energy-charts.info) (Fraunhofer ISE), licence CC BY 4.0,

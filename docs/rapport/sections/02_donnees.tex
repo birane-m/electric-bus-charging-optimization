@@ -68,11 +68,14 @@ période. ENTSO-E reste une source de contrôle possible pour vérifier quelques
 \begin{itemize}
   \item \textbf{Licence.} Les prix français sont diffusés sous licence CC BY 4.0, avec
   attribution aux données Bundesnetzagentur | SMARD.de. Les données brutes ne sont pas
-  versionnées~: un script les télécharge à l'identique.
+  versionnées, mais les données préparées (journées des bus, prix au quart d'heure) sont
+  fournies dans le dépôt, sous les licences de leurs sources.
   \item \textbf{Forme des prix.} Le passage au quart d'heure a créé des discontinuités de
   prix «~en dents de scie~» entre la fin d'une heure et le début de la suivante
-  \cite{cre-15min}. Le modèle exploite ces écarts, ce qui explique en partie les recharges
-  fractionnées en créneaux d'un quart d'heure observées sur certains bus.
+  \cite{cre-15min}. Le modèle exploite ces écarts~: le dernier quart d'heure de chaque heure
+  est en moyenne le moins cher, et il reçoit environ 30\,\% de l'énergie rechargée au lieu
+  de 25\,\%. C'est l'une des raisons pour lesquelles près de quatre créneaux de recharge
+  sur dix ne durent qu'un quart d'heure.
 \end{itemize}
 
 \subsection{Consommation des bus}
@@ -97,9 +100,9 @@ fixées par hypothèse~:
   pour ménager la batterie et garder une réserve (convention, sans source précise)~;
   \item \textbf{50~kW par point de charge}~: le bus le plus sollicité en semaine consomme
   265~kWh, soit 5,3~heures de charge, pour une fenêtre de nuit d'au moins 5,6~heures~;
-  \item \textbf{raccordement de 2,1~MW} dans le cas de base, de quoi alimenter les 42 points
-  à pleine puissance, et \textbf{1,5~MW} en scénario, valeur qui rend le pilotage de la
-  recharge obligatoire.
+  \item \textbf{raccordement de 2,1~MW}, de quoi alimenter les 42 points à pleine
+  puissance. Un raccordement plus faible revient à limiter le pic~: son coût se lit sur la
+  courbe coût et pic de la section~\ref{sec:comparaison} (environ 8\,200~€ pour 1,5~MW).
 \end{itemize}
 Le niveau de charge des bus au début de la semaine est traité dans la formulation du
 modèle (section~\ref{sec:formulation}).

@@ -1,5 +1,6 @@
-# Données téléchargées ou produites : jamais versionnées
-data/
+# Données brutes et fichiers de travail : non versionnés (seul data/processed/ l'est)
+data/*
+!data/processed/
 *.zip
 
 # Clés d'accès
