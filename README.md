@@ -6,8 +6,8 @@ parte avec assez d'énergie, sans dépasser les capacités du dépôt et au coû
 possible. Le cœur du problème est le compromis entre le coût de l'énergie et le pic de
 puissance appelé par le dépôt.
 
-**État : en cours.** Le modèle d'optimisation (PLNE) est validé et l'incertitude étudiée ;
-l'assistant en français est la prochaine étape.
+**État : en cours.** Le modèle d'optimisation (PLNE) est validé, l'incertitude étudiée et
+l'assistant en français fonctionne ; il reste à rédiger le rapport final.
 
 ## Cas étudié
 
@@ -62,6 +62,40 @@ batteries à chaque retour, resterait sûre. Un planning prudent, calculé en su
 8 139 €), mais cette énergie reste dans les batteries lors d'une semaine normale : le vrai
 prix de la sécurité est le léger surcoût par kWh, d'environ 1 %.
 
+## Assistant en français
+
+Un responsable de dépôt peut interroger le modèle en langage courant : « Et si 3 prises
+tombent en panne ? », « Que se passe-t-il s'il fait très froid ? », « À quelle heure le
+bus 6201-P05 recharge-t-il la nuit de lundi à mardi ? ».
+
+![Démonstration de l'assistant](docs/demo.gif)
+
+*Démonstration réelle, avec les attentes du modèle de langage accélérées (signalées par
+le bandeau orange) : sur un ordinateur portable sans carte graphique, une réponse prend
+30 à 60 secondes.*
+
+**Le modèle de langage ne calcule rien.** Il choisit l'un des trois outils, le programme
+lance le vrai solveur, puis le modèle de langage rédige la réponse à partir des chiffres
+renvoyés :
+
+| Outil | Rôle |
+|---|---|
+| `situation_de_reference` | planning normal : coût, pic atteint, niveaux de batterie |
+| `simuler_scenario` | prises en panne, pic réduit, grand froid (combinables), comparés au planning normal |
+| `detail_bus` | recharges et niveaux de batterie d'un bus, pour une nuit ou toute la semaine |
+
+**Garde-fous.** Chaque nombre de la réponse est comparé aux résultats des outils. Si un
+chiffre n'en vient pas, le modèle est relancé une fois ; s'il recommence, la réponse est
+affichée avec un avertissement, ou remplacée par un refus si aucun outil n'a été appelé.
+Les paramètres demandés par le modèle sont contrôlés avant tout calcul, et les questions
+hors sujet sont refusées.
+
+**Modèle de langage local.** Par défaut, l'assistant utilise Qwen3 4B Instruct avec
+[Ollama](https://ollama.com), gratuit et sans clé. Le code accepte aussi l'API Mistral par
+un simple réglage du fichier `.env`. Parmi les modèles essayés, la variante de Qwen3 qui
+« réfléchit » avant de répondre mettait près de trois minutes par question, et Qwen3 1,7B,
+plus rapide, inventait des chiffres.
+
 ## Étapes
 
 | Étape | Contenu | État |
@@ -70,8 +104,9 @@ prix de la sécurité est le léger surcoût par kWh, d'environ 1 %.
 | 2. Données d'entrée | Prix de l'électricité et besoins en énergie au quart d'heure | Réalisée |
 | 3. Modèle déterministe | Formulation PLNE, résolution, compromis coût et pic | Réalisée |
 | 4. Incertitude | Prix inconnus à l'avance (horizon glissant), hiver rigoureux | Réalisée |
-| 5. Comparaison | Comparaison avec une recharge naïve | À faire |
-| 6. Assistant | Agent LLM qui interroge le modèle en français | À faire |
+| 5. Comparaison | Comparaison avec une recharge naïve | Réalisée |
+| 6. Assistant | Agent LLM qui interroge le modèle en français (terminal et page web) | Réalisée |
+| 7. Rapport | Rapport final en LaTeX | À faire |
 
 ## Structure du dépôt
 
@@ -80,13 +115,17 @@ recharge-bus-electriques/
 |-- data/                  (non versionné : fichiers téléchargés et préparés)
 |-- docs/
 |   |-- cahier_des_charges.pdf
-|   `-- cahier_des_charges/   sources LaTeX
+|   |-- cahier_des_charges/   sources LaTeX
+|   `-- demo.gif           démonstration de l'assistant
 |-- experiences/           courbe coût / pic et comparaisons
 |-- src/
 |   |-- config.py          paramètres et hypothèses du projet
 |   |-- donnees/           téléchargement et préparation des données
 |   |-- habillage/         reconstitution des journées des bus
-|   `-- modele/            modèle PLNE (PuLP + HiGHS), vérification, recharge naïve
+|   |-- modele/            modèle PLNE (PuLP + HiGHS), vérification, recharge naïve
+|   `-- agent/             assistant : outils, boucle et garde-fous, terminal, page web
+|-- tests/                 tests des outils et de l'assistant (pytest)
+|-- .env.example           réglages du modèle de langage (à copier en .env)
 `-- requirements.txt
 ```
 
@@ -112,6 +151,17 @@ python -m experiences.graphiques
 # 5. Incertitude : prix inconnus à l'avance, puis hiver rigoureux
 python -m experiences.prevision_prix
 python -m experiences.hiver_rigoureux
+# 6. Tests
+python -m pytest tests -q
+```
+
+Pour l'assistant, installer [Ollama](https://ollama.com), puis :
+
+```bash
+ollama pull qwen3:4b-instruct
+cp .env.example .env
+python -m src.agent.chat                 # dans le terminal
+streamlit run src/agent/page_web.py      # ou dans une page web (http://localhost:8501)
 ```
 
 Le fichier GTFS ne couvre que les 30 jours à venir : la version utilisée est celle du
@@ -125,6 +175,8 @@ Le fichier GTFS ne couvre que les 30 jours à venir : la version utilisée est c
 - **Prix de l'électricité** : prix day-ahead France via l'API
   [Energy-Charts](https://api.energy-charts.info) (Fraunhofer ISE), licence CC BY 4.0,
   données Bundesnetzagentur | SMARD.de.
+- **Modèle de langage** : Qwen3 4B Instruct (Alibaba, licence Apache 2.0), exécuté
+  localement avec Ollama.
 
 ## Auteur
 
