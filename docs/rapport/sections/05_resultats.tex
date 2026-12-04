@@ -31,8 +31,8 @@ critères à la fois.
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=0.92\textwidth]{03_puissance_une_nuit}
-\caption{Puissance appelée par le dépôt pendant une nuit, selon la stratégie, et prix de
-l'électricité.}\label{fig:nuit}
+\caption{Puissance appelée par le dépôt pendant une nuit (recharge naïve, modèle avec pic
+libre, modèle avec pic limité à 1~MW) et prix de l'électricité.}\label{fig:nuit}
 \end{figure}
 
 \subsubsection{Compromis entre coût et pic}
@@ -101,7 +101,10 @@ retour, n'en perd aucun~: aucune batterie ne descend sous 20\,\%.
 \textbf{Limite du dépôt.} En replanifiant avec la bonne consommation, le modèle trouve une
 solution jusqu'à une majoration de 30\,\%. Au-delà (dès +30,3\,\%), un service demande plus
 d'énergie qu'une batterie pleine ne peut en fournir~: la limite vient de la longueur des
-services, et non du nombre de bornes ou de la durée des nuits.
+services, et non du nombre de bornes ou de la durée des nuits. Ce seuil correspond au
+choix fait lors de la reconstitution des journées, où les services sont coupés pour tenir
+exactement +30\,\%~; les couper davantage repousserait la limite, au prix de retours au
+dépôt plus fréquents.
 
 \begin{table}[htbp]\centering\small\renewcommand{\arraystretch}{1.22}
 \caption{Planning normal et planning prudent.}\label{tab:prudence}

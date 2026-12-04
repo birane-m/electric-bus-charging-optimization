@@ -83,9 +83,8 @@ NIVEAU_MAX = 0.95
 NB_POINTS_CHARGE = 42
 PUISSANCE_POINT_KW = 50
 
-# Raccordement : 2,1 MW dans le cas de base, 1,5 MW en scénario.
+# Raccordement : 2,1 MW, de quoi alimenter les 42 points à pleine puissance.
 PUISSANCE_RACCORDEMENT_KW = 2100
-PUISSANCE_RACCORDEMENT_SCENARIO_KW = 1500
 
 # --- Découpage du temps -------------------------------------------------
 
