@@ -79,6 +79,15 @@ def test_aucun_outil_et_chiffre_invente_donne_un_refus():
     assert "aucun outil" in relance
 
 
+def test_horaires_inventes_sans_outil_donnent_un_refus():
+    # Cas réel : petits nombres (0, 3) et chiffres du dépôt (45, 20) inventés sans appeler d'outil.
+    texte = "La recharge a lieu de 00h00 à 03h00, 45 kWh, et la batterie arrive à 20 %."
+    client = FauxClient([Reponse(texte), Reponse(texte)])
+    echange = Assistant(client, FauxOutils()).demander(
+        "À quelle heure le bus 6201-P05 recharge-t-il la nuit de lundi à mardi ?")
+    assert echange.reponse == REFUS_SANS_OUTIL
+
+
 def test_parametre_refuse_renvoye_au_modele():
     client = FauxClient([appel("simuler_scenario", prises_hors_service=50),
                          Reponse("Le dépôt n'a que 42 prises : précisez le nombre de prises en panne.")])

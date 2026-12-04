@@ -116,11 +116,15 @@ def nombres_dans_resultat(valeur):
     return set()
 
 
-def nombres_non_verifies(reponse, autorises):
-    """Nombres de la réponse absents des nombres autorisés (tolérance d'arrondi de 1 %)."""
+def nombres_non_verifies(reponse, autorises, strict=False):
+    """Nombres de la réponse absents des nombres autorisés (tolérance d'arrondi de 1 %).
+
+    strict : contrôle aussi les petits entiers. Utilisé quand aucun outil n'a été appelé :
+             une réponse comme « de 0h00 à 3h00 » est alors forcément inventée.
+    """
     douteux = []
     for n in sorted(nombres_dans(reponse)):
-        if n <= 10 and n == int(n):
+        if n <= 10 and n == int(n) and not strict:
             continue  # petits entiers (« 2 prises », « 3 bus ») : trop courants pour être contrôlés
         if not any(abs(n - a) <= max(0.5, 0.01 * abs(a)) for a in autorises):
             douteux.append(n)
@@ -199,7 +203,7 @@ class Assistant:
                 continue
 
             # Réponse rédigée : garde-fou sur les nombres.
-            douteux = nombres_non_verifies(reponse.texte, autorises)
+            douteux = nombres_non_verifies(reponse.texte, autorises, strict=not echange.appels)
             tour.append({"role": "assistant", "content": reponse.texte})
             if douteux and not relance_faite:
                 relance_faite = True
