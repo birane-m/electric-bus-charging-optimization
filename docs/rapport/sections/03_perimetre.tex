@@ -3,7 +3,7 @@
 
 \subsection{Dépôt et lignes}
 Le projet étudie le dépôt de bus des Mortemets, à Versailles, qui recharge les bus
-électriques des lignes 6201 et 6202 du réseau de Versailles \cite{mortemets} (décision D9).
+électriques des lignes 6201 et 6202 du réseau de Versailles \cite{mortemets}.
 Ce choix présente trois avantages~:
 \begin{itemize}
   \item le dépôt est réel et équipé pour la recharge électrique, avec un nombre de points de
@@ -26,39 +26,35 @@ Ligne & Terminus & Courses & Service & Bus en route au maximum\\\midrule
 
 Le nombre de bus en route au maximum est une borne inférieure de la flotte nécessaire~:
 il ne compte pas le temps d'attente des bus aux terminus entre deux courses. La
-reconstitution des journées donnera le nombre réel de bus. Pour les lignes 6201 et 6202,
-l'ordre de grandeur est cohérent avec les 42 points de charge annoncés pour le dépôt.
+reconstitution des journées donne le nombre réel de bus.
 
-Les lignes 6201 et 6202 forment le \textbf{cas de base}. La reconstitution des journées
-(étape~1) aboutit à 45 bus en semaine pour 42 points de charge~: la nuit, au moins trois bus
-doivent attendre qu'un point se libère, et la contrainte sur les bornes est donc active dès
-le cas de base. La ligne 6203 est réservée à un \textbf{scénario d'extension}, qui
-accentuera cette tension.
+Les lignes 6201 et 6202 forment le \textbf{cas étudié}. La reconstitution des journées
+aboutit à 45 bus en semaine pour 42 points de charge~: la nuit, au moins trois bus doivent
+attendre qu'un point se libère, et la contrainte sur les bornes est donc active. La ligne
+6203, qui accentuerait cette tension, est laissée en perspective
+(section~\ref{sec:limites}).
 
 \subsection{Période étudiée}
 Le modèle porte sur une semaine type, du lundi au dimanche. La semaine retenue est
-\textbf{celle du 7 au 13 décembre 2026} (\valide, décision D12)~: une semaine ordinaire,
+\textbf{celle du 7 au 13 décembre 2026}~: une semaine ordinaire,
 couverte par le fichier GTFS et antérieure aux vacances de Noël, pendant lesquelles l'offre
 de bus est réduite.
 
 Les prix de l'électricité ne sont connus que pour le passé, alors que les horaires portent
 sur les semaines à venir. Le modèle utilise donc \textbf{les prix de la semaine du lundi
 23 au dimanche 29 novembre 2026}, alignés jour par jour sur la semaine des horaires~: le
-lundi 23 novembre avec le lundi 7 décembre, et ainsi de suite (\valide, décision D14).
+lundi 23 novembre avec le lundi 7 décembre, et ainsi de suite.
 
-Ces prix sont disponibles immédiatement, ce qui évite d'attendre la publication de ceux de
-la semaine du 7 au 13 décembre et tient le calendrier du projet. La limite est que prix et
-horaires ne portent pas sur les mêmes jours~; elle est acceptable, car le modèle a surtout
-besoin de la forme des prix au cours de la journée, et le profil de deux semaines ordinaires
-de fin d'automne est comparable. Cette limite sera rappelée dans le rapport final.
+Prix et horaires ne portent donc pas sur les mêmes jours. Cette limite est acceptable, car
+le modèle a surtout besoin de la forme des prix au cours de la journée, et le profil de
+deux semaines ordinaires de fin d'automne est comparable.
 
 \subsection{Découpage du temps}
-La semaine est découpée en tranches de 15 minutes, soit 672 pas de temps (\valide,
-décision D5). Ce pas correspond à celui du marché \textit{day-ahead} et reste assez fin
+La semaine est découpée en tranches de 15 minutes, soit 672 pas de temps. Ce pas correspond à celui du marché \textit{day-ahead} et reste assez fin
 pour représenter les arrivées et départs des bus.
 
 \subsection{Hors périmètre}
-Ne font pas partie de cette version~: la recharge aux terminus, le vieillissement des
+Ne font pas partie de l'étude~: la recharge aux terminus, le vieillissement des
 batteries, la production d'électricité sur place (panneaux solaires), la revente d'énergie
-au réseau et le choix des bus sur les courses en fonction de leur batterie. Ces sujets
-pourront être cités comme extensions dans le rapport final.
+au réseau et le choix des bus sur les courses en fonction de leur batterie
+(section~\ref{sec:limites}).

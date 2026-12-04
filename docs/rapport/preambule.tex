@@ -1,6 +1,4 @@
-% Préambule du cahier des charges : compilation depuis main.tex.
-% Même charte graphique que le rapport du projet BAAC et le cahier des charges DVF.
-% Les textes de couverture et les couleurs peuvent être modifiés ci-dessous.
+% Préambule du rapport technique : compilation depuis main.tex.
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \IfFileExists{french.ldf}{%
@@ -36,10 +34,7 @@
 \newcommand{\sourcecalcul}[1]{\par\vspace{2pt}{\footnotesize\color{grisTexte}Source : #1.\par}}
 \newcommand{\bilan}[1]{\par\medskip\noindent{\sffamily\bfseries À retenir. }#1\par}
 
-% Statuts des choix, repris du cahier des charges BAAC.
-\newcommand{\valide}{Validé}
-\newcommand{\proposition}{\textcolor{terreCuite}{Proposition}}
-\newcommand{\ouvert}{\textcolor{terreCuite}{\bfseries Point ouvert}}
+\graphicspath{{figures/}{../../experiences/resultats/figures/}}
 
 \setlist{itemsep=2pt,topsep=4pt,leftmargin=*}
 \captionsetup{font=small,labelfont=bf,skip=7pt,justification=raggedright,singlelinecheck=false}
@@ -69,16 +64,15 @@
 \titlespacing*{\subsubsection}{0pt}{9pt}{4pt}
 
 \newcommand{\titreRapport}{Planification de la recharge\\d'une flotte de bus électriques}
-\newcommand{\sousTitreRapport}{Cahier des charges\\Optimisation de la recharge dans un dépôt de bus}
+\newcommand{\sousTitreRapport}{Rapport technique\\Optimisation de la recharge dans un dépôt de bus}
 \newcommand{\perimetreRapport}{Dépôt des Mortemets (Versailles)\enspace\(\cdot\)\enspace Lignes 6201 et 6202\enspace\(\cdot\)\enspace Horaires GTFS et prix day-ahead}
 \newcommand{\depotRapport}{Dépôt GitHub : recharge-bus-electriques}
 \newcommand{\auteurRapport}{Papa Birane Mbengue}
 \newcommand{\formationRapport}{Élève ingénieur en informatique - Sup Galilée}
 \newcommand{\dateRapport}{Décembre 2026}
-\newcommand{\versionRapport}{Version 0.7 du 3 décembre 2026}
 
 \hypersetup{
-  pdftitle={Planification de la recharge d'une flotte de bus électriques - Cahier des charges},
+  pdftitle={Planification de la recharge d'une flotte de bus électriques - Rapport technique},
   pdfauthor={Papa Birane Mbengue},
   pdfsubject={Optimisation de la recharge d'un dépôt de bus - PLNE},
   hidelinks

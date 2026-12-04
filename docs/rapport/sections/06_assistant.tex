@@ -1,0 +1,77 @@
+\section{Assistant en français}
+\label{sec:assistant}
+
+Le responsable d'un dépôt n'a ni le temps ni les compétences pour modifier un modèle
+d'optimisation. Un assistant lui permet de l'interroger en langage courant, par exemple~:
+«~Et si 3 prises tombent en panne~?~», «~Combien coûte une baisse du pic de 20\,\%~?~»,
+«~À quelle heure le bus 6201-P05 recharge-t-il la nuit de lundi à mardi~?~».
+
+\subsection{Principe}
+\textbf{Le modèle de langage ne calcule rien.} Il sert d'interface et d'orchestrateur~: il
+comprend la question, choisit un outil et ses paramètres, le programme exécute l'outil et
+relance le solveur, puis le modèle de langage rédige la réponse à partir des chiffres
+renvoyés. Ce schéma d'appel d'outils (\textit{function calling}) garantit que toutes les
+décisions et tous les chiffres viennent du modèle d'optimisation.
+
+\begin{table}[htbp]\centering\small\renewcommand{\arraystretch}{1.22}
+\caption{Outils mis à la disposition du modèle de langage.}\label{tab:outils}
+\begin{tabularx}{\textwidth}{@{}p{4.4cm}L@{}}\toprule
+Outil & Rôle\\\midrule
+\code{situation_de_reference} & planning normal~: coût, pic atteint, énergie achetée, niveaux de batterie au départ\\
+\code{simuler_scenario} & recalcul du planning optimal avec des prises en panne, un pic réduit ou une consommation majorée (combinables), comparé au planning normal\\
+\code{detail_bus} & recharges et niveaux de batterie d'un bus, pour une nuit donnée ou pour toute la semaine\\\bottomrule
+\end{tabularx}
+\end{table}
+
+Les outils renvoient des résultats compacts, déjà interprétables~: par exemple, le scénario
+renvoie lui-même l'écart de coût avec le planning normal, pour que le modèle de langage
+n'ait aucune soustraction à faire. Les paramètres qu'il demande sont contrôlés (type et
+bornes) avant tout calcul~; un paramètre refusé lui est renvoyé avec un message d'erreur
+pour qu'il corrige sa demande. Un scénario impossible est expliqué (par exemple, un service
+trop long pour la batterie).
+
+\subsection{Garde-fous}
+Un petit modèle de langage peut inventer un chiffre ou oublier d'appeler un outil. Chaque
+réponse passe donc un contrôle automatique~:
+\begin{itemize}
+  \item chaque nombre de la réponse est comparé aux nombres renvoyés par les outils, à une
+  tolérance d'arrondi près~;
+  \item si un nombre n'en vient pas, le modèle de langage est relancé une fois, avec la liste
+  des nombres douteux~;
+  \item s'il recommence, la réponse est affichée avec un avertissement~; si aucun outil n'a
+  été appelé, elle est remplacée par un refus, car ses chiffres sont alors forcément
+  inventés~;
+  \item les questions sans rapport avec le dépôt sont refusées.
+\end{itemize}
+Ces garde-fous ont été mis à l'épreuve pendant les essais~: un modèle a répondu à une
+question sur les horaires d'un bus sans appeler d'outil, avec des horaires inventés. Le
+contrôle a été renforcé pour ce cas (tous les nombres sont alors vérifiés, y compris les
+petits entiers)~; lors de l'essai suivant, la même question a bien abouti à l'appel de
+l'outil et à des horaires exacts.
+
+\subsection{Choix du modèle de langage}
+L'assistant fonctionne avec un \textbf{modèle local}, exécuté sur l'ordinateur avec
+Ollama~: il est gratuit, ne demande ni compte ni clé, et n'envoie aucune donnée à
+l'extérieur. Le code reste indépendant du fournisseur~: l'API de Mistral peut être utilisée
+à la place par un simple réglage du fichier de configuration.
+
+\begin{table}[htbp]\centering\small\renewcommand{\arraystretch}{1.22}
+\caption{Modèles locaux essayés, sur un ordinateur portable sans carte graphique.}\label{tab:llm}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{2.6cm}L@{}}\toprule
+Modèle & Temps par question & Constat\\\midrule
+Qwen3 4B (variante qui réfléchit) & environ 160~s & fiable, mais trop lent~: le modèle produit un long raisonnement caché avant chaque réponse\\
+Qwen3 1,7B & environ 20~s & rapide, mais peu fiable~: paramètres ajoutés sans raison, outils oubliés, chiffres inventés\\
+\textbf{Qwen3 4B Instruct} & \textbf{30 à 60~s} & \textbf{retenu}~: bons outils et bons paramètres sur les questions de test\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.95\textwidth]{assistant}
+\caption{Page web de l'assistant~: à gauche, le planning normal et des questions d'exemple~;
+au centre, une réponse et le détail de l'outil appelé, avec les chiffres bruts du solveur.}\label{fig:assistant}
+\end{figure}
+
+L'assistant est utilisable dans le terminal ou dans une page web réalisée avec Streamlit
+(figure~\ref{fig:assistant}). Sous chaque réponse, un encadré montre l'outil appelé, ses
+paramètres et les chiffres renvoyés par le solveur~: l'utilisateur peut vérifier lui-même
+qu'aucun chiffre n'est inventé.

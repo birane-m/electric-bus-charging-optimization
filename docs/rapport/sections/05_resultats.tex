@@ -1,0 +1,124 @@
+\section{Résultats}
+\label{sec:resultats}
+
+Tous les résultats portent sur la semaine du 7 au 13 décembre 2026, avec 45 bus, 42 points
+de charge et les prix de la semaine du 23 au 29 novembre 2026. Chaque solution a été
+vérifiée par le contrôle indépendant des contraintes.
+
+\subsection{Comparaison avec la recharge naïve}
+\label{sec:comparaison}
+
+\begin{table}[htbp]\centering\small\renewcommand{\arraystretch}{1.22}
+\caption{Coût de l'énergie et pic de puissance selon la stratégie de recharge.}\label{tab:comparaison}
+\begin{tabularx}{\textwidth}{@{}Lrrrr@{}}\toprule
+Stratégie & Coût (€) & Écart & Pic (kW) & Écart\\\midrule
+Recharge naïve & 10\,197 & & 1\,787 & \\
+Modèle, pic libre (2,1~MW) & 8\,139 & $-20$\,\% & 2\,100 & $+18$\,\%\\
+Modèle, pic limité à 1\,715~kW & 8\,176 & $-20$\,\% & 1\,715 & $-4$\,\%\\
+Modèle, pic limité à 945~kW & 8\,358 & $-18$\,\% & 945 & $-47$\,\%\\
+Modèle, pic minimal & 9\,558 & $-6$\,\% & 368 & $-79$\,\%\\\bottomrule
+\end{tabularx}
+\sourcecalcul{\code{experiences/resultats/courbe_cout_pic.csv}, écarts calculés par rapport à la recharge naïve}
+\end{table}
+
+Le planning optimisé réduit le coût de l'énergie de \textbf{20\,\%}. La recharge naïve
+branche les bus dès leur retour, entre 20~h et 1~h, quand l'électricité est encore chère~;
+le modèle reporte la recharge au cœur de la nuit, où les prix sont les plus bas
+(figure~\ref{fig:nuit}). Laissé libre, il concentre la recharge sur ces quelques heures et
+atteint la limite du raccordement~: son pic dépasse celui de la recharge naïve. Mais il
+suffit de limiter le pic à 1\,715~kW pour faire mieux que la recharge naïve sur les deux
+critères à la fois.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.92\textwidth]{03_puissance_une_nuit}
+\caption{Puissance appelée par le dépôt pendant une nuit, selon la stratégie, et prix de
+l'électricité.}\label{fig:nuit}
+\end{figure}
+
+\subsubsection{Compromis entre coût et pic}
+La courbe de la figure~\ref{fig:courbe} montre le coût minimal pour chaque pic autorisé.
+Elle est très plate à droite~: passer de 2\,100 à 945~kW, soit diviser le pic par plus de
+deux, ne coûte que 220~€ (+2,7\,\%). Elle se redresse fortement en dessous de 750~kW~:
+les 192 derniers kilowatts, de 560 à 368~kW, coûtent à eux seuls 847~€. Même au pic minimal,
+le planning reste moins cher que la recharge naïve.
+
+En pratique, le gestionnaire du dépôt peut donc souscrire une puissance bien plus faible
+que celle du raccordement, et réduire son abonnement, en ne renonçant qu'à une petite
+partie de l'économie sur l'énergie.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.92\textwidth]{01_courbe_cout_pic}
+\caption{Coût minimal de l'énergie sur la semaine en fonction du pic de puissance
+autorisé (méthode epsilon-contrainte).}\label{fig:courbe}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.92\textwidth]{04_batterie_un_bus}
+\caption{Niveau de batterie du bus 6201-P05 au cours de la semaine, selon la stratégie.}\label{fig:batterie}
+\end{figure}
+
+La figure~\ref{fig:batterie} montre l'autre face de l'optimisation~: la recharge naïve
+remplit la batterie à chaque retour, tandis que le planning optimisé ne recharge que ce
+qui est nécessaire, au moment le moins cher, et laisse la batterie descendre jusqu'à la
+réserve de 20\,\%. Cette absence de marge est étudiée en section~\ref{sec:hiver}.
+
+\subsection{Prix inconnus à l'avance}
+\label{sec:prevision}
+
+\begin{table}[htbp]\centering\small\renewcommand{\arraystretch}{1.22}
+\caption{Coût de la semaine selon l'information disponible sur les prix.}\label{tab:prevision}
+\begin{tabularx}{\textwidth}{@{}Lrrr@{}}\toprule
+Planification & Coût (€) & Écart à l'optimum & Part du gain conservée\\\midrule
+Information parfaite (borne idéale) & 8\,139 & & 100\,\%\\
+Replanification quotidienne, sans prévision & 8\,416 & $+3{,}4$\,\% & 87\,\%\\
+Replanification quotidienne, prévision par la semaine précédente & 8\,503 & $+4{,}5$\,\% & 82\,\%\\
+Recharge naïve & 10\,197 & $+25$\,\% & 0\,\%\\\bottomrule
+\end{tabularx}
+\sourcecalcul{\code{experiences/resultats/prevision_prix.csv}~; part du gain conservée~: économie obtenue par rapport à la recharge naïve, rapportée à celle de l'information parfaite}
+\end{table}
+
+Ne connaître les prix que la veille coûte de 3 à 4\,\%. L'essentiel du gain est conservé,
+car la décision qui compte le plus, à quelle heure recharger la nuit qui vient, est prise
+avec les prix déjà publiés. Connaître parfaitement les prix de toute la semaine ne
+rapporterait que 277~€ de plus.
+
+Résultat moins intuitif~: prendre les prix de la semaine précédente comme prévision fait
+moins bien que l'absence de prévision. Cette semaine-là avait une forme de prix différente,
+et une mauvaise prévision incite le modèle à reporter ou à avancer des recharges à tort.
+Une prévision n'a de valeur que si elle est meilleure que l'hypothèse naïve de prix
+constants~; une prévision plus fine (par exemple fondée sur la météo et la consommation
+nationale) serait nécessaire pour gagner sur ce terrain.
+
+\subsection{Hiver rigoureux}
+\label{sec:hiver}
+
+\textbf{Robustesse du planning optimal.} Le planning calculé pour une consommation normale
+(+15\,\%) a été appliqué à une semaine où les bus consomment 30\,\% de plus. Le résultat est
+sans appel~: \textbf{42 bus sur 45} vident leur batterie avant la fin d'un service, et les
+45 passent sous la réserve de 20\,\%. La recharge naïve, qui remplit les batteries à chaque
+retour, n'en perd aucun~: aucune batterie ne descend sous 20\,\%.
+
+\textbf{Limite du dépôt.} En replanifiant avec la bonne consommation, le modèle trouve une
+solution jusqu'à une majoration de 30\,\%. Au-delà (dès +30,3\,\%), un service demande plus
+d'énergie qu'une batterie pleine ne peut en fournir~: la limite vient de la longueur des
+services, et non du nombre de bornes ou de la durée des nuits.
+
+\begin{table}[htbp]\centering\small\renewcommand{\arraystretch}{1.22}
+\caption{Planning normal et planning prudent.}\label{tab:prudence}
+\begin{tabularx}{\textwidth}{@{}Lrrr@{}}\toprule
+Planning & Coût (€) & Énergie achetée (kWh) & Bus en panne si hiver rigoureux\\\midrule
+Planning normal, calculé pour +15\,\% & 8\,139 & 43\,060 & 42\\
+Planning prudent, calculé pour +30\,\% & 9\,307 & 48\,677 & 0\\\bottomrule
+\end{tabularx}
+\sourcecalcul{\code{experiences/resultats/hiver_prudence.csv}}
+\end{table}
+
+\textbf{Planning prudent.} Calculé en supposant d'emblée +30\,\%, il ne provoque aucune
+panne, que l'hiver soit normal ou rigoureux. Il achète 13\,\% d'énergie en plus, mais cette
+énergie n'est pas perdue lors d'une semaine normale~: elle reste dans les batteries et sera
+utilisée ensuite. Le vrai prix de la sécurité est donc le surcoût par kWh, qui passe de
+189,0 à 191,2~€/MWh, soit \textbf{environ 1\,\%}.
+
+\bilan{le planning le moins cher est aussi le plus fragile. Un exploitant aurait intérêt à
+planifier avec une hypothèse de consommation prudente, ou à replanifier chaque jour avec
+la météo prévue~: la sécurité coûte peu, alors qu'une panne de bus coûte cher.}

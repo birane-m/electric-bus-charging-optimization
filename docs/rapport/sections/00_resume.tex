@@ -1,0 +1,33 @@
+Ce rapport présente un outil qui planifie la recharge des bus électriques d'un dépôt réel
+d'Île-de-France, le dépôt des Mortemets à Versailles, qui exploite les lignes 6201 et 6202.
+L'outil décide, pour chaque bus et chaque quart d'heure d'une semaine, s'il charge et à
+quelle puissance, afin que chaque bus parte avec assez d'énergie, sans dépasser les
+42 points de charge ni la puissance du raccordement, et au coût d'électricité le plus
+faible possible.
+
+Les journées des 45 bus sont reconstituées à partir des horaires publics (GTFS) par un
+problème d'affectation, puis la recharge est planifiée par un programme linéaire en
+nombres entiers (PLNE) d'environ 61\,000 variables, résolu en quelques secondes avec HiGHS,
+sur les prix réels du marché \textit{day-ahead} français au quart d'heure.
+
+\textbf{Principaux résultats.}
+\begin{itemize}
+  \item Par rapport à une recharge «~naïve~», où chaque bus charge dès son retour, le
+  planning optimisé réduit le coût de l'énergie de \textbf{20\,\%} (8\,139~€ contre
+  10\,197~€ sur la semaine).
+  \item Le pic de puissance peut être divisé par plus de deux (945~kW au lieu de 2\,100~kW)
+  pour moins de 3\,\% de surcoût~; même au pic minimal possible (368~kW), le planning reste
+  moins cher que la recharge naïve.
+  \item Ne connaître les prix que la veille, comme dans la réalité, coûte de 3 à 4\,\%~:
+  une replanification quotidienne conserve 87\,\% du gain maximal.
+  \item Le planning le moins cher est aussi le plus fragile~: sans marge, un hiver rigoureux
+  (+30\,\% de consommation) viderait la batterie de 42 bus sur 45. Un planning prudent
+  supprime ce risque pour un surcoût d'environ 1\,\% par kWh.
+\end{itemize}
+
+Un assistant en français complète l'outil~: un modèle de langage, exécuté localement,
+choisit parmi trois outils qui lancent le solveur, puis rédige la réponse. Un contrôle
+automatique vérifie que chaque chiffre de la réponse provient bien du solveur.
+
+Le code, les données d'entrée reproductibles et une démonstration de l'assistant sont
+disponibles sur le dépôt GitHub \textit{recharge-bus-electriques}.

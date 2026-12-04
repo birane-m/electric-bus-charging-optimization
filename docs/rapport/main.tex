@@ -1,9 +1,9 @@
-% Cahier des charges du projet recharge-bus-electriques.
-% Compiler ce fichier avec pdfLaTeX, deux fois (pour le sommaire).
+% Rapport technique du projet recharge-bus-electriques.
+% Compiler ce fichier avec pdfLaTeX, deux fois (pour le sommaire), ou avec latexmk -pdf.
 \documentclass[11pt,a4paper]{report}
 \input{preambule}
 
-% Présentation commune des titres non numérotés (charte du rapport BAAC).
+% Présentation commune des titres non numérotés.
 \newcommand{\titrePreliminaire}[1]{%
   {\sffamily\color{anthracite}\bfseries\fontsize{24}{29}\selectfont #1\par}%
   \vspace{5mm}%
@@ -25,9 +25,9 @@
 \fontsize{11}{15}\selectfont
 
 \pagenumbering{roman}
-\pdfbookmark[0]{Objet du document}{objet}
-\titrePreliminaire{Objet du document}
-\input{sections/00_objet}
+\pdfbookmark[0]{Résumé}{resume}
+\titrePreliminaire{Résumé}
+\input{sections/00_resume}
 \clearpage
 
 \pdfbookmark[0]{Sommaire}{sommaire}
@@ -40,8 +40,8 @@
 \input{sections/02_donnees}
 \input{sections/03_perimetre}
 \input{sections/04_modele}
-\input{sections/05_etapes}
-\input{sections/06_organisation}
-\input{sections/07_decisions}
+\input{sections/05_resultats}
+\input{sections/06_assistant}
+\input{sections/07_limites}
 \input{references}
 \end{document}

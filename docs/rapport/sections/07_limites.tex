@@ -1,0 +1,38 @@
+\section{Limites et perspectives}
+\label{sec:limites}
+
+\subsection{Limites}
+\begin{itemize}
+  \item \textbf{Données décalées.} Les prix utilisés (23 au 29 novembre 2026) ne portent pas
+  sur la semaine des horaires (7 au 13 décembre 2026). Les montants en euros dépendent aussi
+  du niveau des prix, très élevé en novembre 2026~: les écarts en pourcentage sont plus
+  parlants que les montants.
+  \item \textbf{Hypothèses techniques.} La capacité des batteries, la consommation par
+  kilomètre, la puissance des bornes et celle du raccordement ne sont pas publiques~; elles
+  reposent sur des ordres de grandeur documentés (section~\ref{sec:donnees}).
+  \item \textbf{Journées reconstituées.} L'exploitant réel affecte ses bus autrement~; les
+  trajets à vide sont estimés à partir de distances à vol d'oiseau et d'une position
+  approchée du dépôt.
+  \item \textbf{Coût de la puissance.} Le pic n'est pas valorisé en euros~: la courbe coût et
+  pic laisse ce choix au gestionnaire, qui connaît son contrat de fourniture.
+  \item \textbf{Bornes simplifiées.} Le modèle limite le nombre de bus en charge, sans
+  affecter chaque bus à une borne précise ni tenir compte des bornes doubles.
+  \item \textbf{Assistant.} Sur un ordinateur sans carte graphique, une réponse prend 30 à
+  60~secondes, et un petit modèle de langage peut encore mal comprendre une question
+  inhabituelle~; les garde-fous empêchent alors l'affichage de chiffres non vérifiés, mais
+  pas un refus inutile.
+\end{itemize}
+
+\subsection{Perspectives}
+\begin{itemize}
+  \item \textbf{Extension du dépôt.} Ajouter la ligne 6203 ou réduire le raccordement à
+  1,5~MW rendrait les contraintes de bornes et de puissance beaucoup plus serrées.
+  \item \textbf{Optimisation sous incertitude.} Une approche stochastique ou robuste, avec
+  plusieurs scénarios de prix et de météo, remplacerait le choix d'une seule hypothèse
+  prudente.
+  \item \textbf{Prévision des prix.} Une prévision fondée sur la météo et la consommation
+  nationale permettrait de mieux exploiter les jours les moins chers de la semaine.
+  \item \textbf{Exploitation.} Recharge aux terminus, vieillissement des batteries,
+  production photovoltaïque sur le dépôt et choix des bus sur les services en fonction de
+  leur niveau de batterie.
+\end{itemize}
