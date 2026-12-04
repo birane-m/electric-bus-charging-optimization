@@ -3,9 +3,8 @@
 Le reste du code ne voit qu'une seule méthode, discuter(messages, outils), qui renvoie
 le texte de la réponse et la liste des outils demandés. Deux fournisseurs sont prévus :
 
-    ollama    modèle local avec Ollama, gratuit, sans clé ni compte (par défaut, D26)
-    mistral   API de Mistral ; l'offre gratuite ne donne plus accès à l'API (erreur 402),
-              il faut une offre avec budget API
+    ollama    modèle local avec Ollama, gratuit, sans clé ni compte (par défaut)
+    mistral   API de Mistral, avec une clé et un budget API
 
 Le choix se fait dans le fichier .env, jamais commité :
 

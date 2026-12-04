@@ -16,11 +16,11 @@ Contraintes :
                                                   e = énergie d'un service, retirée au départ)
     (4) somme des x[b, t] sur b <= 42             nombre de points de charge
     (5) somme des p[b, t] sur b <= P_max          pic autorisé (au plus 2,1 MW)
-    (6) s[suivant(b), 0] <= s[b, 672]             la semaine se répète (D20) : chaque bus
+    (6) s[suivant(b), 0] <= s[b, 672]             la semaine se répète : chaque bus
                                                   finit au moins aussi chargé que le bus
                                                   dont il prend la place la semaine suivante
 
-Le pic est traité par la méthode epsilon-contrainte (D19) : on résout pour plusieurs
+Le pic est traité par la méthode epsilon-contrainte : on résout pour plusieurs
 valeurs de P_max et on obtient la courbe « coût minimal en fonction du pic autorisé ».
 """
 

@@ -1,4 +1,4 @@
-"""Étape 4, analyse A : que vaut une bonne prévision des prix ? (horizon glissant)
+"""Horizon glissant : que vaut une bonne prévision des prix ?
 
 Le responsable du dépôt ne connaît pas les prix de toute la semaine à l'avance. Chaque
 jour vers 13 h, les prix du lendemain sont publiés (marché day-ahead). On simule donc

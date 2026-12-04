@@ -1,4 +1,4 @@
-"""Courbe « coût minimal en fonction du pic autorisé » (méthode epsilon-contrainte, D19).
+"""Courbe « coût minimal en fonction du pic autorisé » (méthode epsilon-contrainte).
 
 1. On cherche le plus petit pic possible (modèle qui minimise le pic).
 2. On résout le modèle de coût pour plusieurs pics autorisés, de ce minimum à 2,1 MW.

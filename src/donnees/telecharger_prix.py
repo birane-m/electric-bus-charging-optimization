@@ -3,9 +3,9 @@
 Source : Energy-Charts (Fraunhofer ISE), https://api.energy-charts.info
 Licence des prix pour la France : CC BY 4.0, données Bundesnetzagentur | SMARD.de.
 
-Deux semaines sont téléchargées : la semaine des prix réels (D14) et la semaine
-précédente, utilisée comme prévision dans l'étape 4. Les fichiers restent dans data/raw/
-et ne sont pas versionnés (D13) : ce script permet à chacun de les retrouver à l'identique.
+Deux semaines sont téléchargées : la semaine des prix réels et la semaine précédente,
+utilisée comme prévision dans l'étude de l'horizon glissant. Les fichiers restent dans
+data/raw/ et ne sont pas versionnés : ce script permet de les retrouver à l'identique.
 
 Le samedi 21 novembre 2026 est absent d'Energy-Charts (« no content available ») : il est
 complété par les prix horaires publiés par Selectra (source EPEX SPOT), répétés sur les

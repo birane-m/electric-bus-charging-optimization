@@ -33,7 +33,7 @@ def simuler(d: Donnees, nb_semaines=3):
                 n -= d.energie[i, t]
             niveaux[i, d.nb_pas] = n
             fin[i] = n
-        # Report d'une semaine à l'autre, comme dans le modèle (D20).
+        # Report d'une semaine à l'autre, comme dans le modèle.
         niveau = np.zeros(len(d.bus))
         for b, b_suivant in d.suivant.items():
             niveau[rang[b_suivant]] = fin[rang[b]]

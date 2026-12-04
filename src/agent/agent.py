@@ -22,7 +22,7 @@ from src.agent.outils import Outils, ParametreInvalide
 
 MAX_ETAPES = 6
 REFUS_SANS_OUTIL = ("Je n'ai pas pu obtenir ces chiffres du modèle d'optimisation, je préfère ne pas "
-                    "répondre au hasard. Reformule la question, par exemple : « Simule un hiver "
+                    "répondre au hasard. Reformulez la question, par exemple : « Simule un hiver "
                     "rigoureux » ou « Et si 3 prises tombent en panne ? ».")
 ECHANGES_MEMORISES = 3  # questions et réponses précédentes renvoyées au modèle (sans les outils)
 
@@ -225,5 +225,5 @@ class Assistant:
                                          "du modèle d'optimisation : " + ", ".join(f"{n:g}" for n in douteux))
             return echange
 
-        echange.reponse = "Je n'ai pas réussi à répondre en un nombre raisonnable d'étapes. Reformule la question."
+        echange.reponse = "Je n'ai pas réussi à répondre en un nombre raisonnable d'étapes. Reformulez la question."
         return echange

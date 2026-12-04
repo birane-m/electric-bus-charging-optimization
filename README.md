@@ -6,23 +6,25 @@ parte avec assez d'énergie, sans dépasser les capacités du dépôt et au coû
 possible. Le cœur du problème est le compromis entre le coût de l'énergie et le pic de
 puissance appelé par le dépôt.
 
-**État : en cours.** Le modèle d'optimisation (PLNE) est validé, l'incertitude étudiée et
-l'assistant en français fonctionne ; il reste à rédiger le rapport final.
+Le projet couvre toute la chaîne : reconstitution des journées des bus à partir des
+horaires publics, modèle de programmation linéaire en nombres entiers (PLNE), étude de
+l'incertitude sur les prix et la consommation, et assistant en français qui interroge le
+modèle.
 
 ## Cas étudié
 
 - **Dépôt** : dépôt de bus des Mortemets, à Versailles (42 points de charge).
-- **Lignes** : 6201 et 6202 du réseau Grand Versailles (cas de base), 6203 en extension.
+- **Lignes** : 6201 et 6202 du réseau Grand Versailles (45 bus en semaine).
 - **Période** : semaine du lundi 7 au dimanche 13 décembre 2026, au pas de 15 minutes.
 - **Données** : horaires GTFS d'Île-de-France Mobilités et prix day-ahead français au
   quart d'heure.
 
-Le cadrage complet, les hypothèses et le registre des décisions sont dans le
-[cahier des charges](docs/cahier_des_charges.pdf).
+La démarche complète, les hypothèses, la formulation mathématique et l'analyse des
+résultats sont détaillées dans le [rapport technique](docs/rapport_technique.pdf).
 
-## Premiers résultats
+## Résultats
 
-Sur la semaine étudiée (45 bus, 42 points de charge), le modèle fait mieux que la
+Sur la semaine étudiée (45 bus, 42 points de charge), le modèle peut faire mieux que la
 recharge « naïve » (chaque bus branché à pleine puissance dès son arrivée) à la fois sur
 le coût de l'énergie et sur le pic de puissance :
 
@@ -48,9 +50,9 @@ Autres graphiques : [puissance sur la semaine](experiences/resultats/figures/02_
 ### Incertitude
 
 **Prix inconnus à l'avance.** En replanifiant chaque jour à 13 h, quand les prix du
-lendemain sont publiés, on obtient 8 441 € sans aucune prévision au-delà : 85 % du gain
+lendemain sont publiés, on obtient 8 416 € sans aucune prévision au-delà : 87 % du gain
 maximal par rapport à la recharge naïve. Connaître parfaitement les prix de la semaine ne
-rapporterait qu'environ 300 € de plus. Prendre les prix de la semaine précédente comme
+rapporterait que 277 € de plus. Prendre les prix de la semaine précédente comme
 prévision fait même un peu moins bien (8 503 €) : cette semaine-là était très différente,
 et une mauvaise prévision égare le modèle.
 
@@ -96,28 +98,16 @@ un simple réglage du fichier `.env`. Parmi les modèles essayés, la variante d
 « réfléchit » avant de répondre mettait près de trois minutes par question, et Qwen3 1,7B,
 plus rapide, inventait des chiffres.
 
-## Étapes
-
-| Étape | Contenu | État |
-|---|---|---|
-| 1. Horaires | Extraction des courses et reconstitution des journées des bus | Réalisée |
-| 2. Données d'entrée | Prix de l'électricité et besoins en énergie au quart d'heure | Réalisée |
-| 3. Modèle déterministe | Formulation PLNE, résolution, compromis coût et pic | Réalisée |
-| 4. Incertitude | Prix inconnus à l'avance (horizon glissant), hiver rigoureux | Réalisée |
-| 5. Comparaison | Comparaison avec une recharge naïve | Réalisée |
-| 6. Assistant | Agent LLM qui interroge le modèle en français (terminal et page web) | Réalisée |
-| 7. Rapport | Rapport final en LaTeX | À faire |
-
 ## Structure du dépôt
 
 ```
 recharge-bus-electriques/
 |-- data/                  (non versionné : fichiers téléchargés et préparés)
 |-- docs/
-|   |-- cahier_des_charges.pdf
-|   |-- cahier_des_charges/   sources LaTeX
+|   |-- rapport_technique.pdf
+|   |-- rapport/           sources LaTeX du rapport
 |   `-- demo.gif           démonstration de l'assistant
-|-- experiences/           courbe coût / pic et comparaisons
+|-- experiences/           courbe coût / pic, incertitude, figures et résultats
 |-- src/
 |   |-- config.py          paramètres et hypothèses du projet
 |   |-- donnees/           téléchargement et préparation des données

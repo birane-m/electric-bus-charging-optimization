@@ -1,6 +1,6 @@
 """Préparation des données d'entrée du modèle d'optimisation, au pas de 15 minutes.
 
-Ce script assemble les journées de bus (étape 1) et les prix de l'électricité en
+Ce script assemble les journées de bus et les prix de l'électricité en
 trois tables prêtes pour le modèle :
 
     pas_de_temps.csv   les 672 quarts d'heure de la semaine, avec leur prix réel et
@@ -10,11 +10,11 @@ trois tables prêtes pour le modèle :
     presence_depot.csv une ligne par bus et par quart d'heure : 1 si le bus est au
                        dépôt pendant tout le quart d'heure (il peut alors charger)
     liaison_semaines.csv pour chaque bus, le bus dont il prend la place la semaine
-                       suivante (report du niveau de batterie, D20)
+                       suivante (report du niveau de batterie)
 
 Il relie aussi les journées entre elles : chaque matin, le premier service est confié
-au bus rentré le plus tôt la veille (règle « premier rentré, premier ressorti », D17),
-en tenant compte du passage du dimanche au lundi puisque la semaine se répète (D20).
+au bus rentré le plus tôt la veille (règle « premier rentré, premier ressorti »),
+en tenant compte du passage du dimanche au lundi puisque la semaine se répète.
 
 Utilisation (après extraire_gtfs puis habillage) :
     python -m src.donnees.preparer_entrees
@@ -52,8 +52,8 @@ def prix_alignes(fichier, debut_semaine, debuts):
 
 
 def table_des_pas():
-    """Les 672 quarts d'heure de la semaine, avec le prix réel (semaine des prix, D14) et
-    le prix prévu (semaine précédente, utilisée comme prévision dans l'étape 4)."""
+    """Les 672 quarts d'heure de la semaine, avec le prix réel (semaine des prix) et
+    le prix prévu (semaine précédente, utilisée comme prévision dans l'horizon glissant)."""
     debuts = pd.date_range(DEBUT, periods=config.NB_PAS, freq=f"{PAS}min")
     correspondance, prix = prix_alignes(config.FICHIER_PRIX, config.DEBUT_SEMAINE_PRIX, debuts)
     _, prevision = prix_alignes(config.FICHIER_PRIX_PREVISION, config.DEBUT_SEMAINE_PREVISION, debuts)
@@ -68,7 +68,7 @@ def affecter_bus_physiques(services, nb_passes_max=20):
     confie chacune au bus présent au dépôt depuis le plus longtemps (rentré le plus tôt).
     Un bus physique supplémentaire n'est créé que si aucun bus n'est disponible.
 
-    La semaine modélisée se répète (décision D20) : le lundi matin doit tenir compte des
+    La semaine modélisée se répète : le lundi matin doit tenir compte des
     bus rentrés tard le dimanche soir. On recommence donc l'affectation en partant des
     heures de rentrée de la fin de semaine précédente, jusqu'à ce que les heures de
     disponibilité en début et en fin de semaine soient les mêmes.

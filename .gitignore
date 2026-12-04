@@ -1,8 +1,8 @@
-# Données téléchargées ou produites : jamais versionnées (voir le cahier des charges)
+# Données téléchargées ou produites : jamais versionnées
 data/
 *.zip
 
-# Clés d'accès (API Mistral, etc.)
+# Clés d'accès
 .env
 
 # Python
@@ -10,6 +10,7 @@ __pycache__/
 *.pyc
 .venv/
 .ipynb_checkpoints/
+.pytest_cache/
 
 # Fichiers intermédiaires LaTeX
 *.aux
@@ -17,3 +18,5 @@ __pycache__/
 *.out
 *.toc
 *.synctex.gz
+*.fls
+*.fdb_latexmk

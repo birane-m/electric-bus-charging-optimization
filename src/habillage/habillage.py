@@ -1,6 +1,6 @@
 """Reconstitution des journées des bus à partir des courses (habillage).
 
-Le GTFS ne dit pas quel bus assure quelle course (colonne block_id vide, décision D8).
+Le GTFS ne dit pas quel bus assure quelle course (colonne block_id vide).
 On reconstitue donc les journées en deux temps, pour chaque ligne et chaque jour :
 
 1. Services : on enchaîne les courses. Un bus qui arrive à un terminus peut repartir
@@ -8,7 +8,7 @@ On reconstitue donc les journées en deux temps, pour chaque ligne et chaque jou
    ATTENTE_MIN_TERMINUS et ATTENTE_MAX_TERMINUS. Un service est une suite de courses
    faite d'une seule traite : le bus sort du dépôt, fait ses courses, puis rentre.
    Un service trop long pour une batterie pendant un hiver rigoureux est coupé en deux
-   (décision D24) : le bus rentre au dépôt à un terminus et un autre bus prend le relais.
+   : le bus rentre au dépôt à un terminus et un autre bus prend le relais.
 
 2. Bus : on enchaîne les services. Un bus rentré au dépôt peut ressortir pour un autre
    service s'il reste au moins TEMPS_MIN_DEPOT minutes au dépôt entre les deux.
@@ -75,7 +75,7 @@ def enchainer(debuts, fins, compatible):
 
 
 def trajet_a_vide(lat, lon):
-    """Distance (km) et durée (min) d'un trajet à vide entre le dépôt et un terminus (P6)."""
+    """Distance (km) et durée (min) d'un trajet à vide entre le dépôt et un terminus."""
     km = distance_km(config.DEPOT_LAT, config.DEPOT_LON, lat, lon) * config.FACTEUR_DETOUR
     return km, km / config.VITESSE_HAUT_LE_PIED_KMH * 60
 

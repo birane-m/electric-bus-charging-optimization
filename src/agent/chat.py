@@ -1,9 +1,9 @@
 """Chat en ligne de commande avec l'assistant du dépôt.
 
-Utilisation, depuis la racine du projet (clé Mistral dans le fichier .env) :
+Utilisation, depuis la racine du projet (modèle de langage choisi dans le fichier .env) :
     python -m src.agent.chat
 
-Tape ta question, puis Entrée. « quitter » pour sortir.
+Saisir une question, puis Entrée. « quitter » pour sortir.
 """
 
 import time
@@ -23,18 +23,18 @@ def message_erreur(erreur):
     """Traduit les erreurs courantes de l'API en conseil clair, au lieu d'une trace Python."""
     texte = str(erreur)
     if "402" in texte:
-        return ("l'API refuse la requête (402) : ton compte Mistral n'a pas de budget API actif. "
-                "Vérifie dans la console Mistral (Admin Panel > Subscription, puis API > Limits), "
-                "ou utilise le modèle local (LLM_FOURNISSEUR=ollama dans le fichier .env).")
+        return ("l'API refuse la requête (402) : le compte Mistral n'a pas de budget API actif. "
+                "Vérifiez l'abonnement dans la console Mistral, ou utilisez le modèle local "
+                "(LLM_FOURNISSEUR=ollama dans le fichier .env).")
     if "401" in texte:
-        return "clé refusée (401) : vérifie MISTRAL_API_KEY dans le fichier .env, ou crée une nouvelle clé."
+        return "clé refusée (401) : vérifiez MISTRAL_API_KEY dans le fichier .env."
     if "429" in texte:
-        return "trop de requêtes (429) : la limite de l'offre gratuite est atteinte, réessaie dans une minute."
+        return "trop de requêtes (429) : la limite de requêtes est atteinte, réessayez dans une minute."
     if "timed out" in texte:
-        return ("le modèle local a mis trop de temps à répondre. Réessaie : la première question "
+        return ("le modèle local a mis trop de temps à répondre. Réessayez : la première question "
                 "est la plus lente, le temps de charger le modèle en mémoire.")
     if "Connection refused" in texte or "urlopen error" in texte:
-        return "impossible de joindre Ollama : lance-le avec « ollama serve » (ou ouvre l'application)."
+        return "impossible de joindre Ollama : lancez-le avec « ollama serve »."
     return texte
 
 

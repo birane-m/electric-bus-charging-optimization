@@ -1,7 +1,7 @@
-"""Étape 4, analyse B : que se passe-t-il pendant un hiver rigoureux ?
+"""Hiver rigoureux : que deviennent les plannings si les bus consomment davantage ?
 
-Le modèle est calculé avec une consommation de 1,0 kWh/km majorée de 15 % (D15). Un
-hiver plus froid augmente le chauffage : on étudie une majoration de 30 % (D22).
+Le modèle est calculé avec une consommation de 1,0 kWh/km majorée de 15 %. Un
+hiver plus froid augmente le chauffage : on étudie une majoration de 30 %.
 
 Trois questions :
 
@@ -13,7 +13,7 @@ Trois questions :
    majoration le modèle trouve-t-il encore une solution ? Au-delà, au moins un service
    demande plus d'énergie qu'une batterie ne peut en fournir, ou les nuits sont trop
    courtes pour recharger.
-3. Planning prudent (D25) : on planifie en supposant +30 % par précaution. Aucun bus ne
+3. Planning prudent : on planifie en supposant +30 % par précaution. Aucun bus ne
    tombe en panne même si l'hiver est rigoureux ; on mesure ce que coûte cette sécurité
    par rapport au planning normal.
 
